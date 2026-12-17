@@ -34,7 +34,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--os", choices=("auto", "linux", "windows"), default="auto", help="점검 기준. 기본은 대상 OS")
     parser.add_argument("--list", action="store_true", help="점검 항목만 출력하고 끝냅니다.")
     parser.add_argument("--fix", action="store_true", help="점검 뒤 취약·수동 항목 조치를 바로 시작합니다.")
+    parser.add_argument("--undo", metavar="ID", help="지정한 원복 기록으로 수정 전 상태로 되돌립니다.")
+    parser.add_argument("--undo-list", action="store_true", help="원복 기록 목록을 출력합니다.")
     args = parser.parse_args(argv)
+
+    if args.undo_list and args.undo:
+        print("--undo 와 --undo-list 는 함께 쓸 수 없습니다.", file=sys.stderr)
+        return 2
+    if args.undo_list:
+        from sva.journal import format_list
+
+        print(format_list())
+        return 0
+    if args.undo:
+        return _undo(args)
 
     if args.list:
         show_intro(wait=False)
@@ -72,6 +85,43 @@ def main(argv: list[str] | None = None) -> int:
     if start_fix:
         remediate(host, report)
     return 0
+
+
+def _undo(args) -> int:
+    from sva.journal import can_restore, connect, format_detail, load, restore
+
+    try:
+        entry = load(args.undo)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    stored = (entry.get("connection") or {}).get("ssh") or ""
+    if args.ssh and stored and args.ssh != stored:
+        print("이 기록은 다른 SSH 대상입니다. " + stored, file=sys.stderr)
+        return 2
+    if args.ssh and not stored:
+        print("이 기록은 로컬에서 수정한 내용입니다.", file=sys.stderr)
+        return 2
+    try:
+        host = connect(entry)
+    except (ValueError, OSError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    print(format_detail(entry))
+    print()
+    if not can_restore(entry):
+        print("이 기록은 이미 되돌렸거나 적용된 수정이 아닙니다.")
+        return 2
+    if not sys.stdin.isatty():
+        print("원복은 확인이 필요합니다. 터미널에서 실행하세요.", file=sys.stderr)
+        return 2
+    answer = input("이 기록으로 되돌릴까요? [y/N]: ").strip().lower()
+    if answer not in {"y", "yes", "예"}:
+        print("되돌리지 않았습니다.")
+        return 0
+    ok, message = restore(host, entry["id"])
+    print(message)
+    return 0 if ok else 2
 
 
 def _host(args):

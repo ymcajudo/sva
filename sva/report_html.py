@@ -105,6 +105,13 @@ h2 {{ margin: 28px 0 12px; font-size: 18px; }}
 .track i {{ display: block; height: 100%; background: #1f6aa5; }}
 table {{ width: 100%; border-collapse: collapse; background: #fff; }}
 th, td {{ border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }}
+.detail th:nth-child(1), .detail td:nth-child(1),
+.detail th:nth-child(2), .detail td:nth-child(2),
+.detail th:nth-child(4), .detail td:nth-child(4),
+.detail th:nth-child(5), .detail td:nth-child(5) {{
+  white-space: nowrap;
+  width: 1%;
+}}
 th {{ background: #eef3f7; font-size: 13px; }}
 tr.hidden {{ display: none; }}
 .badge {{
@@ -215,7 +222,7 @@ footer {{ color: var(--muted); font-size: 12px; margin-top: 28px; }}
     <input id="query" type="search" placeholder="코드 또는 항목 검색">
   </div>
   <div class="panel" style="padding:0;overflow:auto">
-    <table>
+    <table class="detail">
       <thead>
         <tr>
           <th>코드</th><th>영역</th><th>점검 항목</th><th>위험도</th><th>결과</th><th>진단 내용</th>

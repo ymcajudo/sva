@@ -19,6 +19,7 @@ ORDER = [
     "sva.host",
     "sva.linux_ctx",
     "sva.windows_ctx",
+    "sva.journal",
     "sva.edit",
     "sva.kisa_detail",
     "sva.probes",
@@ -95,6 +96,8 @@ _LOADER = '''# -*- coding: utf-8 -*-
 
 점검:  python assess_single.py
 조치:  python assess_single.py --fix
+원복:  python assess_single.py --undo-list
+       python assess_single.py --undo 기록ID
 
 Python 3.10 이상이 필요하고, pip 패키지는 필요 없습니다.
 관리자 권한(윈도우: 관리자 권한으로 실행, 리눅스: sudo 또는 root)으로 실행합니다.
@@ -115,6 +118,7 @@ _ORDER = [
     "sva.host",
     "sva.linux_ctx",
     "sva.windows_ctx",
+    "sva.journal",
     "sva.edit",
     "sva.kisa_detail",
     "sva.probes",

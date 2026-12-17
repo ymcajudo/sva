@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}점검 {{ job.id }}{% endblock %}
+{% block body %}
+<section class="panel">
+  {% if job.status == "running" %}
+    <h1>점검 중</h1>
+    <p id="count">{{ job.index }} / {{ job.total }}</p>
+    <ul id="log" class="log">
+      {% for line in job.lines %}
+        <li>{{ line }}</li>
+      {% endfor %}
+    </ul>
+  {% elif job.status == "error" %}
+    <h1>점검을 마치지 못했습니다</h1>
+    <p class="warn">{{ job.error }}</p>
+    <p><a href="{{ url_for('index') }}">다시 시작</a></p>
+  {% else %}
+    {% set report = job.report %}
+    {% set counts = report.score.counts %}
+    <div class="heading">
+      <div>
+        <h1>{{ report.hostname }}</h1>
+        <p class="lead">{{ report.os_name }} · {{ report.address }} · {{ report.checklist }}</p>
+      </div>
+      <p class="score">{{ report.score.percent }}<span>점</span></p>
+    </div>
+    <ul class="counts">
+      <li>양호 {{ counts.get('양호', 0) }}</li>
+      <li>취약 {{ counts.get('취약', 0) }}</li>
+      <li>수동 {{ counts.get('수동', 0) }}</li>
+      <li>N/A {{ counts.get('N/A', 0) }}</li>
+    </ul>
+    <p>
+      {% if report.web_servers %}웹서버 {{ report.web_servers|join(', ') }}.{% else %}확인된 웹서버 없음.{% endif %}
+      {% if report.admin %}관리자 권한으로 실행 중입니다.{% else %}관리자 권한이 아닙니다. 수정하거나 되돌릴 때 권한 상승 창이 열립니다.{% endif %}
+    </p>
+    {% if job.report_path %}
+      <p><a href="{{ url_for('report_file', job_id=job.id) }}">HTML 보고서 열기</a></p>
+    {% endif %}
+    {% if job.undos %}
+      <p>이번 화면에서 남긴 원복 기록:
+        {% for item in job.undos %}
+          <a href="{{ url_for('rollback_detail', entry_id=item) }}">{{ item }}</a>
+        {% endfor %}
+      </p>
+    {% endif %}
+    <div class="filters">
+      <button type="button" data-filter="all" class="on">전체</button>
+      <button type="button" data-filter="취약">취약</button>
+      <button type="button" data-filter="수동">수동</button>
+      <button type="button" data-filter="양호">양호</button>
+      <button type="button" data-filter="N/A">N/A</button>
+      <input id="q" type="search" placeholder="코드, 제목 검색">
+    </div>
+    <table class="findings">
+      <thead>
+        <tr><th>코드</th><th>결과</th><th>위험</th><th>항목</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for item in report.findings %}
+          <tr data-status="{{ item.status }}" data-text="{{ item.code }} {{ item.title }} {{ item.summary }}">
+            <td>{{ item.code }}</td>
+            <td><span class="tag s-{{ item.status|replace('/', '') }}">{{ item.status }}</span></td>
+            <td>{{ item.severity }}</td>
+            <td>
+              <strong>{{ item.title }}</strong>
+              <p>{{ item.summary }}</p>
+              <details>
+                <summary>판정 근거와 명령</summary>
+                <pre>{{ item.evidence }}</pre>
+                {% if item.commands %}<pre>{{ item.commands }}</pre>{% endif %}
+              </details>
+            </td>
+            <td>
+              {% if item.status in ['취약', '수동'] %}
+                <a href="{{ url_for('fix_form', job_id=job.id, code=item.code) }}">조치</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+</section>
+{% if job.status == "running" %}
+<script>
+  async function poll() {
+    const res = await fetch("{{ url_for('progress', job_id=job.id) }}");
+    const data = await res.json();
+    document.getElementById("count").textContent = data.index + " / " + data.total;
+    const log = document.getElementById("log");
+    log.replaceChildren();
+    (data.lines || []).forEach((line) => {
+      const item = document.createElement("li");
+      item.textContent = line;
+      log.appendChild(item);
+    });
+    if (data.status === "done" || data.status === "error") {
+      location.reload();
+      return;
+    }
+    setTimeout(poll, 1000);
+  }
+  poll();
+</script>
+{% elif job.status == "done" %}
+<script>
+  const rows = [...document.querySelectorAll(".findings tbody tr")];
+  let current = "all";
+  function apply() {
+    const query = document.getElementById("q").value.trim().toLowerCase();
+    rows.forEach((row) => {
+      const statusOk = current === "all" || row.dataset.status === current;
+      const textOk = !query || row.dataset.text.toLowerCase().includes(query);
+      row.hidden = !(statusOk && textOk);
+    });
+  }
+  document.querySelectorAll("[data-filter]").forEach((button) => {
+    button.addEventListener("click", () => {
+      current = button.dataset.filter;
+      document.querySelectorAll("[data-filter]").forEach((item) => item.classList.toggle("on", item === button));
+      apply();
+    });
+  });
+  document.getElementById("q").addEventListener("input", apply);
+</script>
+{% endif %}
+{% endblock %}

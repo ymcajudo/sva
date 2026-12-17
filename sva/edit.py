@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 import shlex
 
+from sva.journal import capture_file, discard_file
+
 
 def upsert_key(text: str, key: str, value: str, equals: bool = False) -> str:
     """주석이 아닌 key 줄을 바꾼다. 없으면 파일 끝에 추가한다."""
@@ -31,7 +33,13 @@ def upsert_key(text: str, key: str, value: str, equals: bool = False) -> str:
 
 
 def write_privileged(host, path: str, content: str) -> tuple[bool, str]:
-    """root이면 tee, 아니면 sudo -n 으로 저장한다. 기존 파일은 .sva-bak 으로 복사한다."""
+    """root이면 tee, 아니면 sudo -n 으로 저장한다. 기존 파일은 .sva-bak 으로 복사한다.
+
+    원복 세션이 열려 있으면 저장 전에 수정 전 내용과 수정 후 내용을 기록한다.
+    """
+    ok, message = capture_file(host, path, content)
+    if not ok:
+        return False, message
     backup = path + ".sva-bak"
     quoted = shlex.quote(path)
     quoted_bak = shlex.quote(backup)
@@ -41,8 +49,12 @@ def write_privileged(host, path: str, content: str) -> tuple[bool, str]:
     else:
         result = host.run(["sudo", "-n", "bash", "-lc", script], stdin=content, timeout=30)
     if result.returncode != 0:
+        discard_file(path)
         detail = (result.stderr or result.stdout or "저장 실패").strip()
         return False, detail
+    invalidate = getattr(host, "invalidate", None)
+    if invalidate:
+        invalidate(path)
     return True, f"백업 {backup} 후 {path} 을 저장했습니다."
 
 

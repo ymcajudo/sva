@@ -40,15 +40,129 @@ UNIX U-01 ~ U-67, Windows W-01 ~ W-82, 웹서비스 항목
 
 준비
 ----
-- Python 3.10 이상. pip로 설치하는 추가 패키지는 없습니다.
+- Python 3.10 이상.
+- 이 PC에서 소스 폴더로 실행할 때는 아래 가상 환경을 사용합니다.
+  점검·조치 명령만 쓸 때도 같은 파이썬으로 실행합니다.
+  웹 화면은 그 환경에 설치된 Flask를 사용합니다.
 - 리눅스 서버를 이 PC에서 SSH로 점검하려면 이 PC에 OpenSSH 클라이언트(ssh 명령)가 있어야 합니다.
-- 점검과 조치는 관리자 권한으로 실행합니다. 일반 사용자로 실행하면
-  암호 정책, 감사 로그, 일부 파일 권한이 "수동"으로 남고, 설정 수정도 실패합니다.
+- 점검은 관리자 권한으로 실행하면 더 많은 항목을 읽습니다. 일반 사용자로 실행하면
+  암호 정책, 감사 로그, 일부 파일 권한이 "수동"으로 남을 수 있습니다.
+- 윈도우에서 설정을 수정하거나 되돌릴 때 관리자 창이 아니면 사용자 계정 컨트롤 창이 열립니다.
+  예를 눌러야 설정이 바뀝니다. 리눅스는 root 이거나 sudo 가 필요합니다.
+
+가상 환경
+---------
+소스 폴더의 venv 디렉터리가 가상 환경입니다.
+시스템 파이썬과 패키지를 나누기 위한 것이고, 대상 서버에 복사하지 않습니다.
+대상 서버는 아래 "점검 대상 서버에 설치"대로 python 또는 python3 로 실행합니다.
+
+venv 폴더가 없을 때만 만듭니다. 이미 있으면 만들기 명령은 건너뜁니다.
+
+윈도우 PowerShell 또는 cmd, 소스 폴더에서:
+
+  python -m venv venv
+  venv\Scripts\python.exe -m pip install -r requirements.txt
+
+리눅스, 소스 폴더에서:
+
+  python3 -m venv venv
+  ./venv/bin/python -m pip install -r requirements.txt
+
+패키지 목록이 바뀌면 pip install 줄만 다시 실행합니다.
+
+가상 환경의 파이썬으로 실행
+--------------------------
+활성화하지 않아도 가상 환경의 python 을 직접 지정하면 됩니다.
+아래 예는 소스 폴더에서 실행합니다.
+
+윈도우
+
+  venv\Scripts\python.exe assess.py
+  venv\Scripts\python.exe assess_single.py
+  venv\Scripts\python.exe remediate.py
+  venv\Scripts\python.exe webapp.py
+
+리눅스
+
+  ./venv/bin/python assess.py
+  ./venv/bin/python assess_single.py
+  ./venv/bin/python remediate.py
+  ./venv/bin/python webapp.py
+
+활성화한 뒤에는 python 이 가상 환경의 파이썬입니다.
+창을 닫으면 활성화는 사라집니다.
+
+윈도우 PowerShell
+
+  .\venv\Scripts\Activate.ps1
+  python assess.py
+
+Activate.ps1 이 실행 정책 때문에 막히면 위의 python.exe 직접 실행을 사용합니다.
+
+윈도우 cmd
+
+  venv\Scripts\activate.bat
+  python assess.py
+
+리눅스
+
+  source venv/bin/activate
+  python assess.py
+
+관리자 권한이 필요하면, 관리자 권한으로 연 명령 창에서 위 명령을 실행합니다.
+리눅스에서 sudo 를 쓸 때는 가상 환경 파이썬을 그대로 지정합니다.
+
+  sudo ./venv/bin/python assess.py
+  sudo ./venv/bin/python webapp.py
+
+sudo python3 는 가상 환경 밖의 파이썬이라 Flask 가 없을 수 있습니다.
+활성화만 한 일반 사용자 창은 root 가 되지 않습니다.
+
+GitHub에서 점검 대상에 받기
+--------------------------
+프로그램은 비공개 저장소에 있습니다. 이 저장소를 볼 수 있는 GitHub 계정으로 받습니다.
+
+  https://github.com/ymcajudo/sva
+
+받은 폴더에서 점검과 조치는 시스템 파이썬으로 assess_single.py 를 실행합니다.
+웹 화면을 그 컴퓨터의 브라우저로 열려면, 받은 폴더에서 가상 환경을 만들고
+requirements.txt 를 설치한 뒤 webapp.py 를 실행합니다.
+
+리눅스 대상 서버
+  git 이 없으면 먼저 설치합니다.
+
+    Rocky, RHEL:    sudo dnf install git
+    Ubuntu, Debian: sudo apt install git
+
+  cd /opt
+  git clone https://github.com/ymcajudo/sva.git
+  cd /opt/sva
+  sudo python3 assess_single.py
+
+  GitHub 사용자 이름과 personal access token 을 물으면, 이 저장소 권한이 있는
+  계정의 값을 입력합니다. 클론이 거부되면 그 계정으로는 이 저장소를 볼 수 없습니다.
+
+윈도우 대상 서버
+  Git for Windows 가 설치되어 있어야 git 명령을 쓸 수 있습니다.
+  관리자 권한으로 연 명령 창에서 실행합니다.
+
+    cd /d C:\
+    git clone https://github.com/ymcajudo/sva.git C:\sva
+    cd /d C:\sva
+    python assess_single.py
+
+git 명령이 없는 컴퓨터는 브라우저에서 GitHub에 로그인한 뒤 Code 의 Download ZIP 을 받습니다.
+
+  https://github.com/ymcajudo/sva/archive/refs/heads/main.zip
+
+압축을 풀면 sva-main 폴더가 생깁니다. 그 폴더에서 위의 점검 명령을 실행합니다.
+리눅스에서 python 명령이 없으면 python3 를 씁니다.
 
 점검 대상 서버에 설치
 --------------------
 추가 라이브러리는 없고 Python 3.10 이상이면 됩니다.
-서버에는 아래 둘 중 하나만 하면 됩니다.
+GitHub에서 받은 폴더는 assess_single.py 로 실행합니다.
+파일을 직접 복사할 때는 아래 둘 중 하나만 하면 됩니다.
 
 방법 A. 파일 하나만 복사
   assess_single.py 만 대상 서버에 복사합니다.
@@ -62,13 +176,17 @@ UNIX U-01 ~ U-67, Windows W-01 ~ W-82, 웹서비스 항목
     python assess_single.py
   조치
     python assess_single.py --fix
+  원복 목록
+    python assess_single.py --undo-list
+  원복
+    python assess_single.py --undo 기록ID
 
   리눅스에서 python 명령이 없으면 python3 를 씁니다.
     sudo python3 assess_single.py
     sudo python3 assess_single.py --fix
 
   이 PC의 sva 소스를 수정한 뒤 한 파일을 다시 만들려면, 소스 폴더에서 다음을 실행합니다.
-    python build_single.py
+    venv\Scripts\python.exe build_single.py
 
 방법 B. 프로그램 폴더를 복사
   assess.py 만 복사하면 실행되지 않습니다.
@@ -82,7 +200,8 @@ UNIX U-01 ~ U-67, Windows W-01 ~ W-82, 웹서비스 항목
     sva 폴더 전체
 
   복사하지 않아도 되는 것
-    tests 폴더, reports 폴더, 사용법.txt, assess_single.py, build_single.py
+    tests 폴더, reports 폴더, venv 폴더, 사용법.txt, assess_single.py, build_single.py
+    웹 화면을 서버에 올리지 않을 때는 webapp.py, templates, static, requirements.txt
 
   예: 리눅스 서버 /opt/sva 로 복사한 뒤 그 디렉터리에서 실행합니다.
   예: 윈도우 서버 C:\sva 로 복사한 뒤 그 디렉터리에서 실행합니다.
@@ -154,30 +273,38 @@ UNIX U-01 ~ U-67, Windows W-01 ~ W-82, 웹서비스 항목
 
 실행 위치
 ---------
-방법 A는 assess_single.py 가 있는 디렉터리에서 실행합니다.
-방법 B는 assess.py 와 sva 폴더가 함께 있는 디렉터리에서 실행합니다.
+이 PC의 소스 폴더에서는 가상 환경의 파이썬으로 assess.py 를 실행합니다.
+대상 서버는 방법 A면 assess_single.py 가 있는 디렉터리에서,
+방법 B면 assess.py 와 sva 폴더가 함께 있는 디렉터리에서 실행합니다.
 예: C:\sva 또는 /opt/sva
-아래 예는 방법 A입니다. 방법 B는 assess_single.py 대신 assess.py 를 쓰고,
-조치는 assess_single.py --fix 대신 remediate.py 를 실행합니다.
+서버 예시는 python 또는 python3 를 사용합니다.
+이 PC 예시는 venv\Scripts\python.exe 를 사용합니다.
 
 1. 이 PC(윈도우)를 점검
 -----------------------
-위의 "관리자 권한으로 실행"대로 연 명령 창에서:
+소스 폴더의 가상 환경으로 실행합니다. 관리자 명령 창에서 실행하면 읽지 못해 "수동"으로 남는 항목이 줄어듭니다.
+일반 권한으로 실행해도 수정과 원복 때 권한 상승 창이 열리고, 예를 누르면 설정이 바뀝니다.
 
-  python assess_single.py
+  venv\Scripts\python.exe assess.py
+
+한 파일로 실행하려면:
+
+  venv\Scripts\python.exe assess_single.py
 
 보고서 경로를 지정하려면:
 
-  python assess_single.py -o report.html
+  venv\Scripts\python.exe assess.py -o report.html
 
-방법 B에서는 아래처럼도 실행할 수 있습니다.
+가상 환경을 활성화한 뒤에는 python assess.py 로 실행합니다.
+모듈로 실행할 수도 있습니다.
 
-  python -m sva
-  python -m sva -o report.html
+  venv\Scripts\python.exe -m sva
+  venv\Scripts\python.exe -m sva -o report.html
 
 2. 리눅스 웹서버에 직접 접속해서 점검
 ------------------------------------
-위의 설치대로 서버에 복사한 뒤, root 이거나 sudo 로 실행합니다.
+GitHub에서 받은 /opt/sva 이거나, 위의 설치대로 복사한 폴더에서
+root 이거나 sudo 로 실행합니다.
 
   sudo python3 assess_single.py
   sudo python3 assess_single.py -o /tmp/web01.html
@@ -187,23 +314,23 @@ UNIX U-01 ~ U-67, Windows W-01 ~ W-82, 웹서비스 항목
 서버에 프로그램을 복사하지 않고, 이 PC에서 접속해 읽습니다.
 SSH 점검은 리눅스만 지원합니다.
 
-  python assess_single.py --ssh user@172.25.0.10 -i C:\keys\id_ed25519 -o web01.html
+  venv\Scripts\python.exe assess.py --ssh user@172.25.0.10 -i C:\keys\id_ed25519 -o web01.html
 
 포트가 22가 아니면:
 
-  python assess_single.py --ssh user@172.25.0.10 --port 2222 -i C:\keys\id_ed25519 -o web01.html
+  venv\Scripts\python.exe assess.py --ssh user@172.25.0.10 --port 2222 -i C:\keys\id_ed25519 -o web01.html
 
 키 없이 기본 SSH 설정을 쓰려면 --identity를 생략합니다.
 BatchMode로 접속하므로 암호 입력 프롬프트는 뜨지 않습니다.
 키 또는 ssh-agent 인증이 되어 있어야 합니다.
 
-  python assess_single.py --ssh user@172.25.0.10 -o web01.html
+  venv\Scripts\python.exe assess.py --ssh user@172.25.0.10 -o web01.html
 
 4. 점검 항목만 보기
 -------------------
 서버에 접속하지 않고 항목 목록만 출력합니다.
 
-  python assess_single.py --list
+  venv\Scripts\python.exe assess.py --list
 
 옵션
 ----
@@ -216,19 +343,21 @@ BatchMode로 접속하므로 암호 입력 프롬프트는 뜨지 않습니다.
                        SSH는 linux만 가능합니다.
   --list               점검 항목만 출력하고 종료
   --fix                점검이 끝나면 취약·수동 조치를 바로 시작
+  --undo-list          수정 전 기록 목록을 출력하고 종료
+  --undo 기록ID        그 기록의 수정 전 상태로 되돌림. y 일 때만 적용
 
 5. 취약·수동 항목 조치
 ---------------------
 점검이 끝나면 취약·수동이 있을 때 조치를 시작할지 묻습니다.
 처음부터 조치까지 하려면 아래를 실행합니다.
 
-  python assess_single.py --fix
-  python assess_single.py --fix --ssh user@172.25.0.10 -i C:\keys\id_ed25519
+  venv\Scripts\python.exe assess.py --fix
+  venv\Scripts\python.exe assess.py --fix --ssh user@172.25.0.10 -i C:\keys\id_ed25519
 
 방법 B에서는 다음을 실행합니다.
 
-  python remediate.py
-  python remediate.py --ssh user@172.25.0.10 -i C:\keys\id_ed25519
+  venv\Scripts\python.exe remediate.py
+  venv\Scripts\python.exe remediate.py --ssh user@172.25.0.10 -i C:\keys\id_ed25519
 
 조치 화면은 항목마다 다음을 보여 줍니다.
 
@@ -240,9 +369,31 @@ BatchMode로 접속하므로 암호 입력 프롬프트는 뜨지 않습니다.
 
 Enter 는 권고값을 쓰고, n 은 그 항목을 건너뜁니다.
 마지막에 "이 내용으로 수정할까요?" 에서 y 일 때만 적용합니다.
-설정 파일을 고칠 때는 같은 경로에 .sva-bak 백업을 남깁니다.
+적용 전에는 수정 전 내용과 수정 내용을 reports\rollback 에 기록합니다.
+설정 파일을 고칠 때는 같은 경로에 .sva-bak 백업도 남깁니다.
 계정 삭제, 패치 설치, 방화벽처럼 업무 영향이 큰 항목은 방법만 설명하고
 자동으로 바꾸지 않습니다.
+
+6. 수정 원복
+-------------
+조치를 적용한 항목은 기록 ID가 출력됩니다. 목록을 보려면:
+
+  venv\Scripts\python.exe assess.py --undo-list
+
+지정한 기록의 수정 전 상태로 되돌리려면:
+
+  venv\Scripts\python.exe assess.py --undo 20261217_100301_U-01
+
+방법 B에서는 assess.py 또는 remediate.py 를 씁니다.
+대상 서버에 복사한 프로그램은 가상 환경 없이 python assess_single.py --undo-list 를 실행합니다.
+기록에는 파일 내용, 권한, 서비스 상태, 레지스트리, 암호 정책의
+수정 전과 수정 내용이 들어 있습니다. 화면에서 차이를 확인한 뒤
+y 일 때만 되돌립니다. 같은 대상을 나중에 또 고친 기록이 있으면
+그 사실을 먼저 알려 줍니다.
+
+SSH로 고친 기록은 접속 정보가 함께 저장되어, 같은 PC에서
+--undo 만으로 그 서버에 다시 접속해 되돌립니다.
+기록 파일에는 설정 원문이 있으므로 HTML 보고서와 같이 외부에 보내지 않습니다.
 
 보고서를 지정하지 않으면 다음 이름으로 저장합니다.
 
@@ -274,6 +425,26 @@ HTML 보고서
 ---------
   0  보고서를 만들었거나, --list를 정상 출력함
   2  접속 실패 또는 점검 기준이 대상 운영체제와 맞지 않음
+
+웹 화면
+--------
+assess.py 와 assess_single.py 와 같은 점검·조치·원복을 브라우저에서 쓰려면
+가상 환경의 Flask 가 필요합니다. 구성은 위의 "가상 환경"을 따릅니다.
+
+  venv\Scripts\python.exe webapp.py
+
+리눅스에서는 ./venv/bin/python webapp.py 를 실행합니다.
+관리자 권한이 필요하면 관리자 명령 창에서 같은 명령을 실행합니다.
+
+브라우저에서 http://127.0.0.1:5000 을 엽니다.
+대상의 Local host(PC, 서버)는 이 프로그램을 실행 중인 컴퓨터입니다.
+리눅스 SSH의 개인키 경로는 윈도우에서 찾아보기로 파일을 고를 수 있습니다.
+기본 주소는 이 PC에서만 접속됩니다. 점검, 취약·수동 항목 조치,
+원복 기록 확인과 되돌리기를 이 화면에서 합니다.
+웹 프로그램을 관리자로 실행하지 않아도 됩니다.
+윈도우에서 수정하거나 되돌릴 때 권한 상승 창이 열리면 예를 누릅니다.
+웹 프로그램을 끄면 화면의 점검 진행 상태는 사라집니다.
+HTML 보고서와 reports\rollback 기록은 파일로 남습니다.
 
 주의
 ----

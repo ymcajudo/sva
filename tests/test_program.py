@@ -172,6 +172,100 @@ Lockout duration (minutes):                           10
         self.assertIn("보안지수", page)
         self.assertIn("U-67", page)
         self.assertIn("취약 항목", page)
+        self.assertIn('class="detail"', page)
+        self.assertIn("white-space: nowrap", page)
+
+    def test_guide_case_for_w04_has_lockout_steps(self):
+        from sva.guide_cases import case_text
+
+        text = case_text("W-04")
+        self.assertIn("SECPOL.MSC", text)
+        self.assertIn("계정 잠금 임계값", text)
+        self.assertIn("5", text)
+        self.assertTrue(case_text("WEB-01"))
+        self.assertTrue(case_text("U-01"))
+        from sva.guide_cases import case_blocks
+
+        blocks = case_blocks("W-04")
+        images = [block for block in blocks if block["type"] == "image"]
+        self.assertGreaterEqual(len(images), 2)
+        root = Path(__file__).resolve().parents[1] / "static"
+        for block in images:
+            self.assertTrue((root / block["src"]).is_file(), block["src"])
+        first_image = next(index for index, block in enumerate(blocks) if block["type"] == "image")
+        impact = next(index for index, block in enumerate(blocks) if block["type"] == "text" and "잠기지" in block["text"])
+        self.assertLess(first_image, impact)
+        self.assertTrue(any(block["type"] == "image" for block in case_blocks("U-01")))
+        w82 = [block for block in case_blocks("W-82") if block["type"] == "image"]
+        self.assertTrue(w82)
+        self.assertLessEqual(len(w82), 6)
+
+
+class ElevateTests(unittest.TestCase):
+    def test_unelevated_helper_returns_command_output(self):
+        import os
+        from sva.host import _windows_exec
+
+        if os.name != "nt":
+            self.skipTest("windows")
+        result = _windows_exec(["cmd", "/c", "echo", "hello-sva"], stdin=None, timeout=20, elevate=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("hello-sva", result.stdout)
+
+    def test_windows_without_admin_asks_for_elevation(self):
+        import os
+        from unittest import mock
+
+        from sva.host import Completed, LocalHost
+
+        if os.name != "nt":
+            self.skipTest("windows")
+        host = LocalHost()
+        with mock.patch.object(host, "is_admin", return_value=False), mock.patch(
+            "sva.host._windows_elevate", return_value=Completed(0, "elevated", "")
+        ) as elevate:
+            result = host.run_privileged(["reg", "add", r"HKLM\x"], timeout=5)
+        elevate.assert_called_once()
+        self.assertEqual(result.stdout, "elevated")
+
+    def test_registry_success_is_kept_when_exit_code_is_wrong(self):
+        from sva.apply import _reg
+        from sva.host import Completed
+
+        class Host:
+            def is_admin(self):
+                return False
+
+            def run_privileged(self, argv, timeout=60, stdin=None):
+                return Completed(1, "", "")
+
+            def run(self, argv, timeout=60, stdin=None):
+                return Completed(
+                    0,
+                    r"    DontDisplayLastUserName    REG_DWORD    0x1" + "\n",
+                    "",
+                )
+
+        ok, message = _reg(
+            Host(),
+            r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System|DontDisplayLastUserName|REG_DWORD|1",
+            None,
+        )
+        self.assertTrue(ok, message)
+        self.assertIn("DontDisplayLastUserName=1", message)
+
+    def test_call_privileged_falls_back_to_current_rights(self):
+        from sva.host import Completed, call_privileged
+
+        class Host:
+            def is_admin(self):
+                return True
+
+            def run(self, argv, timeout=60, stdin=None):
+                return Completed(0, " ".join(argv), "")
+
+        result = call_privileged(Host(), ["reg", "add", r"HKLM\x"])
+        self.assertEqual(result.stdout, r"reg add HKLM\x")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,1063 @@
+{
+ "U-01": [
+  {
+   "src": "guide/U-01-1.png",
+   "after": "계정 접속을 허용하므로 반드시 \"securetty\" 파일에서 pts/x 관련 설정 제거 필요",
+   "place": "after"
+  }
+ ],
+ "U-52": [
+  {
+   "src": "guide/U-52-1.png",
+   "after": "#cat /etc/passwd (※ “passwd” 파일 구조: 부록 참조)",
+   "place": "after"
+  }
+ ],
+ "U-53": [
+  {
+   "src": "guide/U-53-1.png",
+   "after": "LINUX,",
+   "place": "after"
+  }
+ ],
+ "U-72": [
+  {
+   "src": "guide/U-72-1.png",
+   "after": "부 록",
+   "place": "after"
+  },
+  {
+   "src": "guide/U-72-2.png",
+   "after": "편집중인 문서 저장 시 “:w\"를 입력하고, 수정 완료 후 ”:q\"를 입력하여 프로그램을 종료함. 파일에 쓰기 권한이 없을 때 'readonly‘ option qis set (use ! to override)라는 메시지가 출력이되면서 저장이 안 되는 경우가 있는데 이때는 강제 옵션인 \"!“를 추가로 붙여서 문제를 해결함",
+   "place": "after"
+  },
+  {
+   "src": "guide/U-72-3.png",
+   "after": "부 록",
+   "place": "after"
+  },
+  {
+   "src": "guide/U-72-4.png",
+   "after": "■ /etc/shadow",
+   "place": "after"
+  },
+  {
+   "src": "guide/U-72-5.png",
+   "after": "■ /etc/group",
+   "place": "after"
+  }
+ ],
+ "W-01": [
+  {
+   "src": "guide/W-01-1.png",
+   "after": "Step 2) \"계정: Administrator 계정 이름 바꾸기\"를 유추하기 어려운 계정 이름으로 변경",
+   "place": "after"
+  }
+ ],
+ "W-02": [
+  {
+   "src": "guide/W-02-1.png",
+   "after": "Step 2) \"계정 사용 안 함\"에 체크",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-02-2.png",
+   "after": "Step 2) \"계정 사용 안 함\"에 체크",
+   "place": "after"
+  }
+ ],
+ "W-03": [
+  {
+   "src": "guide/W-03-1.png",
+   "after": "Step 2) \"계정 사용 안 함\"에 체크하거나 계정 삭제",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-03-2.png",
+   "after": "Step 2) 등록된 계정 중 불필요한 사용자 선택> 속성> \"계정 사용 안 함\"에 체크하거나 계정삭제",
+   "place": "after"
+  }
+ ],
+ "W-04": [
+  {
+   "src": "guide/W-04-1.png",
+   "after": "Step 2) \"계정 잠금\" 선택 후 \"잠금\"에 \"5\"이하의 값 설정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-04-2.png",
+   "after": "Step 2) \"계정 잠금 임계값\"을 \"5\"이하의 값으로 설정",
+   "place": "after"
+  }
+ ],
+ "W-05": [
+  {
+   "src": "guide/W-05-1.png",
+   "after": "Step 2) \"해독 가능한 암호화를 사용하여 암호 저장\"을 \"사용 안 함\"으로 설정",
+   "place": "after"
+  }
+ ],
+ "W-06": [
+  {
+   "src": "guide/W-06-1.png",
+   "after": "Step 2) Administrator 그룹에서 불필요한 계정 제거 후 그룹 변경",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-06-2.png",
+   "after": "Step 2) Administrators 그룹에서 불필요한 계정 제거 후 그룹 변경",
+   "place": "after"
+  }
+ ],
+ "W-07": [
+  {
+   "src": "guide/W-07-1.png",
+   "after": "Step 1) 프로그램> 관리도구> 서버 관리자> 컴퓨터> 공유 디렉토리> 등록정보> 사용 권한에서 Everyone 으로 된 공유를 제거하고 접근이 필요한 계정의 적절한 권한 추가",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-07-2.png",
+   "after": "Step 2) 사용 권한에서 Everyone 으로 된 공유를 제거하고 접근이 필요한 계정의 적절한 권한추가",
+   "place": "after"
+  }
+ ],
+ "W-08": [
+  {
+   "src": "guide/W-08-1.png",
+   "after": "Step 1) 프로그램> 관리도구> 서버 관리자> 컴퓨터> 공유 디렉토리> 공유",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-08-2.png",
+   "after": "Step 1) 시작> 실행> FSMGMT.MSC> 공유> 기본 공유 선택> 마우스 우클릭> 공유 중지",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-08-3.png",
+   "after": "erver”(Windows NT일 경우: AutoShareWks)",
+   "place": "after"
+  }
+ ],
+ "W-09": [
+  {
+   "src": "guide/W-09-1.png",
+   "after": "Step 1) 시작> 설정> 제어판> 서비스를 선택하여 불필요한 서비스를 중지하고, 시작 옵션에서 \"시작 유형\"을 \"사용 안함\"으로 수정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-09-2.png",
+   "after": "Step 2) 해당 서비스를 선택하고 오른쪽 메뉴에서 \"시작 옵션\"을 클릭하면 시스템이 시작할때에 해당 서비스의 시작 유형을 선택할 수 있음. 만약, 시스템 시작 시 자동으로 시작되게 하려면 [자동], 수동으로 서비스를 시작하려면 [수동], 서비스 자체를 사용하지않으려면 [사용 안함]을 선택한 후 [확인]을 클릭함",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-09-3.png",
+   "after": "Step 2) 시작 유형 -> 사용 안 함",
+   "place": "after"
+  }
+ ],
+ "W-10": [
+  {
+   "src": "guide/W-10-1.png",
+   "after": "Step 1) 시작> 실행> SERVICES.MSC> IISADMIN> 속성> \"시작 유형\"을 \"사용 안 함\" 설정 후 중지",
+   "place": "after"
+  }
+ ],
+ "W-11": [
+  {
+   "src": "guide/W-11-1.png",
+   "after": "Step 2) \"디렉토리 검색\" 체크 해제",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-11-2.png",
+   "after": "Step 1) 제어판> 관리도구> 인터넷 정보 서비스(IIS) 관리> 해당 웹 사이트> IIS> \"디렉토리검색\" 선택 후 \"사용 안 함\" 선택",
+   "place": "after"
+  }
+ ],
+ "W-12": [
+  {
+   "src": "guide/W-12-1.png",
+   "after": "Step 2) Everyone 의 모든 권한, 수정 권한, 쓰기 권한 제거",
+   "place": "after"
+  }
+ ],
+ "W-13": [
+  {
+   "src": "guide/W-13-1.png",
+   "after": "Step 1) 인터넷 정보 서비스(IIS) 관리> 해당 웹사이트> 속성> 홈디렉토리> 구성> [옵션] 탭에서 \"부모 경로 사용\" 의 체크박스 해제 확인",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-13-2.png",
+   "after": "\"부모 경로 사용\" 항목 \"False\" 설정 확인",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-13-3.png",
+   "after": "\"부모 경로 사용\" 항목 \"False\" 설정 확인",
+   "place": "after"
+  }
+ ],
+ "W-15": [
+  {
+   "src": "guide/W-15-1.png",
+   "after": "Step 2) nobody 계정 추가(nobody 계정의 소속 그룹에 정해진 User가 있으면 제거)",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-15-2.png",
+   "after": "Step 3) 시작> 제어판> 관리도구> 로컬 보안 정책> 로컬 정책> 사용자 권한 할당 선택, \"서비스 로그온\"에 \"nobody\" 계정 추가",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-15-3.png",
+   "after": "nobody 계정 및 패스워드 입력",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-15-4.png",
+   "after": "계정을 추가하고 모든 권한 체크",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-15-5.png",
+   "after": "Step 2) 제어판> 관리도구> 인터넷 정보 서비스(IIS) 관리자> 응용 프로그램 풀> ’용용 프로그램 풀 이름(DefaultAppPool)’ 선택> 고급 설정> ID> ApplicationPoolIdentity 선택",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-15-6.png",
+   "after": "Step 2) 제어판> 관리도구> 인터넷 정보 서비스(IIS) 관리자> 응용 프로그램 풀> ’용용 프로그램 풀 이름(DefaultAppPool)’ 선택> 고급 설정> ID> ApplicationPoolIdentity 선택",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-15-7.png",
+   "after": "Step 2) 제어판> 관리도구> 인터넷 정보 서비스(IIS) 관리자> 응용 프로그램 풀> ’용용 프로그램 풀 이름(DefaultAppPool)’ 선택> 고급 설정> ID> ApplicationPoolIdentity 선택",
+   "place": "after"
+  }
+ ],
+ "W-16": [
+  {
+   "src": "guide/W-16-1.png",
+   "after": "Step 1) 인터넷 정보 서비스(IIS) 관리> 해당 웹사이트> 속성> [홈 디렉토리] 탭 선택> \"로컬경로\"에서 홈 디렉토리 위치 확인",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-16-2.png",
+   "after": "Step 1) 제어판> 관리도구> 인터넷 정보 서비스(IIS) 관리자> 해당 웹사이트> 기본 설정> \"실제 경로\"에서 홈 디렉토리 위치 확인",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-16-3.png",
+   "after": "Step 2) 실제 경로에 입력된 홈 디렉토리로 이동하여 바로가기 파일 삭제",
+   "place": "after"
+  }
+ ],
+ "W-17": [
+  {
+   "src": "guide/W-17-1.png",
+   "after": "Step 5) 시작> 실행> SERVICES.MSC> IISADMIN> 속성> [일반] 탭에서 서비스 시작",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-17-2.png",
+   "after": "</configuration>",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-17-3.png",
+   "after": "</system.webServer>",
+   "place": "after"
+  }
+ ],
+ "W-18": [
+  {
+   "src": "guide/W-18-1.png",
+   "after": "탭에서 구성> [매핑] 탭 선택 후 .asa 매핑이 등록되어 있는지 확인",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-18-2.png",
+   "after": "- 파일이 있는지 확인 체크",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-18-3.png",
+   "after": "※ 아래 이미지처럼 등록되어 있을 경우 삭제 시 양호",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-18-4.png",
+   "after": "※ true 일 경우 제거하고 \"파일 이름 확장명 거부\" 에 등록",
+   "place": "after"
+  }
+ ],
+ "W-19": [
+  {
+   "src": "guide/W-19-1.png",
+   "after": "Step 1) 시작> 실행> INETMGR> 웹 사이트> IISAdmin, IISAdminpwd 선택> 삭제",
+   "place": "after"
+  }
+ ],
+ "W-20": [
+  {
+   "src": "guide/W-20-1.png",
+   "after": "Step 3) 아래와 같은 파일들에 대한 불필요한 Everyone 권한 제거파일 형식 액세스 제어 목록",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-20-2.png",
+   "after": "Step 3) 아래와 같은 파일들에 대한 불필요한 Everyone 권한 제거파일 형식 액세스 제어 목록",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-20-3.png",
+   "after": "Step 3) 아래와 같은 파일들에 대한 불필요한 Everyone 권한 제거파일 형식 액세스 제어 목록",
+   "place": "after"
+  }
+ ],
+ "W-21": [
+  {
+   "src": "guide/W-21-1.png",
+   "after": "• Win 2000 SP1 이상 양호",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-21-2.png",
+   "after": "Step 2) 취약한 매핑 제거(.htr, .idc, .stm, .shtm, .shtml, .printer, .htw, .ida, .idq)",
+   "place": "after"
+  }
+ ],
+ "W-22": [
+  {
+   "src": "guide/W-22-1.png",
+   "after": "Step 2) DWORD> SSIEnableCmdDirective 값을 찾아 값을 “0”으로 입력",
+   "place": "after"
+  }
+ ],
+ "W-23": [
+  {
+   "src": "guide/W-23-1.png",
+   "after": "Step 2) WebDAV 금지",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-23-2.png",
+   "after": "WebDAV 사용여부 확인 (허용됨일 경우 취약)",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-23-3.png",
+   "after": "WebDAV 사용여부 확인 (허용됨일 경우 취약)",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-23-4.png",
+   "after": "항목 선택> [작업]에서 제거하거나, 편집> \"확장 경로 실행 허용(A)\" 체크 해제",
+   "place": "after"
+  }
+ ],
+ "W-24": [
+  {
+   "src": "guide/W-24-1.png",
+   "after": "탭에서 TCP/IP에서 “NetBIOS 사용 안 함” 또는, “NetBIOS over TCP/IP 사용 안 함” 선택",
+   "place": "after"
+  }
+ ],
+ "W-25": [
+  {
+   "src": "guide/W-25-1.png",
+   "after": "Microsoft FTP Service)> 속성> [일반] 탭에서 \"시작 유형\"을 “사용 안 함”으로 설정한후, FTP 서비스 중지",
+   "place": "after"
+  }
+ ],
+ "W-26": [
+  {
+   "src": "guide/W-26-1.png",
+   "after": "탭에서 FTP 홈 디렉토리 확인",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-26-2.png",
+   "after": "Step 2) 탐색기> 홈 디렉토리> 속성> [보안]탭에서 Everyone 권한 제거",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-26-3.png",
+   "after": "Step 2) 허용 권한 부여 규칙에서 [지정한 사용자] 지정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-26-4.png",
+   "after": "Step 2) 허용 권한 부여 규칙에서 [지정한 사용자] 지정",
+   "place": "after"
+  }
+ ],
+ "W-27": [
+  {
+   "src": "guide/W-27-1.png",
+   "after": "Step 1) 인터넷 정보 서비스(IIS) 관리> FTP 사이트> 속성> [보안 계정] 탭에서 “익명 연결허용” 체크박스 해제 (만약 개별 FTP 사이트에 적용할 경우 해당 사이트에만 설정이적용되고, 기본 설정은 적용 받지 않음)",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-27-2.png",
+   "after": "Step 2) FTP 인증 화면에서 익명 인증 사용 안함 설정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-27-3.png",
+   "after": "Step 2) FTP 인증 화면에서 익명 인증 사용 안함 설정",
+   "place": "after"
+  }
+ ],
+ "W-28": [
+  {
+   "src": "guide/W-28-1.png",
+   "after": "Step 1) 인터넷 정보 서비스(IIS) 관리> FTP 사이트> 속성> [디렉토리 보안] 탭에서 “액세스거부” 선택 후 접근 가능 IP 주소 추가 (만약 개별 FTP 사이트에 적용할 경우 해당사이트에만 설정이 적용되고, 기본 설정은 적용 받지 않음)",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-28-2.png",
+   "after": "Step 1) 제어판> 관리도구> 인터넷 정보 서비스(IIS) 관리> 해당 FTP 사이트> FTP IPv4 주소및 도메인 제한",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-28-3.png",
+   "after": "Step 2) [작업]의 허용 항목 추가에서 FTP 접속을 허용할 IP 입력",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-28-4.png",
+   "after": "Step 3) [작업] 의 기능 설정 편집에서 지정되지 않은 클라이언트에 대한 액세스를 거부 선택",
+   "place": "after"
+  }
+ ],
+ "W-29": [
+  {
+   "src": "guide/W-29-1.png",
+   "after": "Step 2) “알림 목록에 있는 보조 영역에서만 액세스 허용” 선택 후 서버 IP 추가",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-29-2.png",
+   "after": "Step 2) “다음 서버로만” 선택 후 전송할 서버 IP 추가",
+   "place": "after"
+  }
+ ],
+ "W-34": [
+  {
+   "src": "guide/W-34-1.png",
+   "after": "※ OS 구성에 따라 디렉토리 서비스 로그, 파일 복제 서비스 로그, DNS 서버 로그 등 분석",
+   "place": "after"
+  }
+ ],
+ "W-35": [
+  {
+   "src": "guide/W-35-1.png",
+   "after": "Step 3) 서비스 상태 → 중지",
+   "place": "after"
+  }
+ ],
+ "W-37": [
+  {
+   "src": "guide/W-37-1.png",
+   "after": "Step 2) Administrator, System 그룹 외 다른 사용자 및 그룹 권한 제거",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-37-2.png",
+   "after": "Step 2) Administrator, System 그룹 외 다른 사용자 및 그룹 권한 제거",
+   "place": "after"
+  }
+ ],
+ "W-38": [
+  {
+   "src": "guide/W-38-1.png",
+   "after": "Step 1) 바탕화면> 등록 정보> 화면 보호기> “암호 사용” 체크, 대기 시간 “10분” 설정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-38-2.png",
+   "after": "Step 1) 바탕화면> 마우스 우클릭> 속성> 디스플레이 등록 정보> [화면 보호기]> \"다시 시작할 때 암호로 보호\" 체크 \"대기 시간\" 10분 설정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-38-3.png",
+   "after": "대기 시간\" 10분 설정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-38-4.png",
+   "after": "Step 1) 바탕화면> 마우스 우클릭> 개인 설정> 잠금화면 > 화면 보호기 설정 > \"다시 시작할 때 로그온 화면 표시\" 체크, \"대기 시간\" 10분 설정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-38-5.png",
+   "after": "Step 1) 바탕화면> 마우스 우클릭> 개인 설정> 잠금화면 > 화면 보호기 설정 > \"다시 시작할 때 로그온 화면 표시\" 체크, \"대기 시간\" 10분 설정",
+   "place": "after"
+  }
+ ],
+ "W-39": [
+  {
+   "src": "guide/W-39-1.png",
+   "after": "\\Winlogon\\ShutdownWithoutLogon = 0",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-39-2.png",
+   "after": "Step 2) “로그온 하지 않고 시스템 종료 허용”을 “사용 안함”으로 설정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-39-3.png",
+   "after": "Step 2) “시스템 종료: 로그온 하지 않고 시스템 종료 허용”을 “사용 안 함“으로 설정",
+   "place": "after"
+  }
+ ],
+ "W-40": [
+  {
+   "src": "guide/W-40-1.png",
+   "after": "Step 2) “원격 시스템에서 강제로 시스템 종료” 정책에 Administrators 외 다른 계정 및 그룹 제거",
+   "place": "after"
+  }
+ ],
+ "W-41": [
+  {
+   "src": "guide/W-41-1.png",
+   "after": "Step 2) “보안 감사를 로그할 수 없는 경우 즉시 시스템 종료” 정책을 “사용 안 함” 으로 설정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-41-2.png",
+   "after": "Step 2) “감사: 보안 감사를 로그할 수 없는 경우 즉시 시스템 종료” 정책을 “사용 안 함” 으로설정",
+   "place": "after"
+  }
+ ],
+ "W-42": [
+  {
+   "src": "guide/W-42-1.png",
+   "after": "Step 3) 우클릭 후 새로 만들기> DWORD 값 선택",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-42-2.png",
+   "after": "Step 4) RestrictAnonymous를 입력 후 데이터 Default 값인 “0“을 ”1“로 변경",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-42-3.png",
+   "after": "선택",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-42-4.png",
+   "after": "SAM 계정의 익명 열거 허용 안 함”에 “사용” 선택",
+   "place": "after"
+  }
+ ],
+ "W-43": [
+  {
+   "src": "guide/W-43-1.png",
+   "after": "Step 3) DefaultPassword 엔트리가 존재한다면 삭제",
+   "place": "after"
+  }
+ ],
+ "W-44": [
+  {
+   "src": "guide/W-44-1.png",
+   "after": "Step 2) “이동식 NTFS 미디어 꺼내기 허용” 정책을 “Administrators” 로 설정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-44-2.png",
+   "after": "Step 2) “장치 : 이동식 미디어 포맷 및 꺼내기 허용” 정책을 “Administrators” 로 설정",
+   "place": "after"
+  }
+ ],
+ "W-45": [
+  {
+   "src": "guide/W-45-1.png",
+   "after": "Step 1) 폴더 선택> 속성> [일반] 탭> 고급> 고급 특성> “데이터 보호를 위해 내용을암호화” 선택",
+   "place": "after"
+  }
+ ],
+ "W-46": [
+  {
+   "src": "guide/W-46-1.png",
+   "after": "Step 2) \"Everyone 사용 권한을 익명 사용자에게 적용\" 정책이 \"사용 안 함\"으로 설정",
+   "place": "after"
+  }
+ ],
+ "W-47": [
+  {
+   "src": "guide/W-47-1.png",
+   "after": "Step 2) \"횟수 다시 설정\"을 \"60분 후\"로 설정, \"잠금 유지 기간\"의 \"시간 제한\"을 \"60분\" 으로 설정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-47-2.png",
+   "after": "설정",
+   "place": "after"
+  }
+ ],
+ "W-48": [
+  {
+   "src": "guide/W-48-1.png",
+   "after": "Step 2) \"암호는 복잡성을 만족해야 함\"을 \"사용\"으로 설정",
+   "place": "after"
+  }
+ ],
+ "W-49": [
+  {
+   "src": "guide/W-49-1.png",
+   "after": "Step 2) \"최소 암호 길이\"에 \"최소\"를 \"8문자\"로 설정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-49-2.png",
+   "after": "Step 2) \"최소 암호 길이\"를 \"8문자\"로 설정",
+   "place": "after"
+  }
+ ],
+ "W-50": [
+  {
+   "src": "guide/W-50-1.png",
+   "after": "Step 2) \"최대 암호 사용 기간\"의 \"사용 기간\"을 \"90일\"로 설정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-50-2.png",
+   "after": "Step 2) \"최대 암호 사용 기간\"의 다음 이후 암호 만료 기간을 \"90일\"로 설정",
+   "place": "after"
+  }
+ ],
+ "W-51": [
+  {
+   "src": "guide/W-51-1.png",
+   "after": "Step 2) \"최소 암호 사용 기간\"에서 \"사용 기간\"을 \"1일\"로 설정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-51-2.png",
+   "after": "Step 2) \"최소 암호 사용 기간\"을 \"1일\"로 설정",
+   "place": "after"
+  }
+ ],
+ "W-52": [
+  {
+   "src": "guide/W-52-1.png",
+   "after": "Step 1) 시작> 프로그램> 관리도구> 시스템 정책 편집기> 파일> 레지스트리 열기> 로컬 컴퓨터> 편집> 등록 정보> Windows NT 시스템> 로그온> \"마지막으로 로그온한 사용자 이름 표시 안함\"을 설정한 후 저장",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-52-2.png",
+   "after": "Step 2) \"로그온 스크린에 마지막 사용자 이름 표시 안함\"을 \"사용\"으로 설정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-52-3.png",
+   "after": "Step 2) \"대화형 로그온: 마지막 사용자 이름 표시 안 함\"을 \"사용\"으로 설정",
+   "place": "after"
+  }
+ ],
+ "W-53": [
+  {
+   "src": "guide/W-53-1.png",
+   "after": "Step 2) \"로컬 로그온 허용(또는, 로컬 로그온)\" 정책에 \"Adminstrators\", \"IUSR_\" 외 다른 계정및 그룹 제거",
+   "place": "after"
+  }
+ ],
+ "W-54": [
+  {
+   "src": "guide/W-54-1.png",
+   "after": "Step 2) \"네트워크 액세스: 익명 SID/이름 변환 허용\" 정책이 \"사용 안 함\"으로 설정",
+   "place": "after"
+  }
+ ],
+ "W-55": [
+  {
+   "src": "guide/W-55-1.png",
+   "after": "Step 2) \"암호 유일성\"에서 \"기억\"을 \"4개\"로 설정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-55-2.png",
+   "after": "Step 2) \"최근 암호 기억\"을 \"4개 암호 기억됨\"으로 설정",
+   "place": "after"
+  }
+ ],
+ "W-56": [
+  {
+   "src": "guide/W-56-1.png",
+   "after": "Step 2) \"계정: 콘솔 로그온 시 로컬 계정에서 빈 암호 사용 제한\" 정책을 \"사용\"으로 설정",
+   "place": "after"
+  }
+ ],
+ "W-57": [
+  {
+   "src": "guide/W-57-1.png",
+   "after": "Step 1) 제어판> 사용자 계정> 관리자 계정 이외의 계정 생성한 후",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-57-2.png",
+   "after": "중 하나에 체크> \"사용자 선택\" 에서 원격 사용자 지정 후 확인",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-57-3.png",
+   "after": "Step 1) 제어판> 사용자 계정> 계정 관리 > 관리자 계정 이외의 계정 생성한 후",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-57-4.png",
+   "after": "Step 2) 제어판> 시스템> 원격 설정> [원격] 탭> [원격 데스크톱] 메뉴> \"이 컴퓨터에 대한원격 연결 허용\" 에 체크> \"사용자 선택\" 에서 원격 사용자 지정 후 확인",
+   "place": "after"
+  }
+ ],
+ "W-58": [
+  {
+   "src": "guide/W-58-1.png",
+   "after": "\\MinEncryptionLevel 값을 2(중간) 이상으로 설정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-58-2.png",
+   "after": "Step 1) 시작> 실행> TSCC.MSC> “해당 서비스” 선택> 속성",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-58-3.png",
+   "after": "Processing Standard 140-1 유효 암호화 방법을 사용하여 보호",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-58-4.png",
+   "after": "Step 1) 시작> 실행> GPEDIT.MSC(로컬 그룹 정책 편집기)",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-58-5.png",
+   "after": "이 암호화 수준을 지원하지 않는 클라이언트는 RD 세션 호스트서버에 연결할 수 없음",
+   "place": "after"
+  }
+ ],
+ "W-59": [
+  {
+   "src": "guide/W-59-1.png",
+   "after": "500 등 웹 서비스 에러에 대해 별도의 페이지를 지정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-59-2.png",
+   "after": "> [작업] 탭에서 [기능 설정 편집]> “서버오류 발생 시 다음 반환“ 항목을 ”사용자지정 오류 페이지“로 설정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-59-3.png",
+   "after": "> [작업] 탭에서 [기능 설정 편집]> “서버오류 발생 시 다음 반환“ 항목을 ”사용자지정 오류 페이지“로 설정",
+   "place": "after"
+  }
+ ],
+ "W-60": [
+  {
+   "src": "guide/W-60-1.png",
+   "after": "Step 1) 불필요 시 해당 서비스 제거시작> 실행> SERVICES.MSC> SNMP Service(또는, SNMP 서비스)> 속성에서 “시작유형”을 “사용 안 함”으로 설정한 후, SNMP 서비스를 중지함",
+   "place": "after"
+  }
+ ],
+ "W-61": [
+  {
+   "src": "guide/W-61-1.png",
+   "after": "Step 1) 바탕화면> 네트워크 환경> 등록 정보> 서비스/SNMP Service> 등록 정보> 보안",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-61-2.png",
+   "after": "Public/Private이 아닌 이름을 추가(NT의 경우 시작> 제어판> 서비스에서 설정)",
+   "place": "after"
+  }
+ ],
+ "W-62": [
+  {
+   "src": "guide/W-62-1.png",
+   "after": "Step 3) SNMP 호스트 등록",
+   "place": "after"
+  }
+ ],
+ "W-63": [
+  {
+   "src": "guide/W-63-1.png",
+   "after": "Step 2) 동적 업데이트 → 없음(또는, 아니오) 선택",
+   "place": "after"
+  }
+ ],
+ "W-64": [
+  {
+   "src": "guide/W-64-1.png",
+   "after": "Step 2) 제어판> 관리도구> IIS(인터넷 정보 서비스) 관리자> 해당 웹 사이트> [URL 재작성]",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-64-2.png",
+   "after": "Step 3) 작업 탭> [서버 값 관리 – 서버 변수 보기...]",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-64-3.png",
+   "after": "- 서버 변수 이름: RESPONSE_SERVER",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-64-4.png",
+   "after": "Step 5) [URL 재작성]> 작업 탭> [규칙 추가...]> 아웃바운드 규칙> 빈 규칙",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-64-5.png",
+   "after": "-패턴(T): .*",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-64-6.png",
+   "after": "Step 1) 제어판> 관리도구> IIS(인터넷 정보 서비스) 관리자> 해당 웹 사이트> [HTTP 응답 헤더]",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-64-7.png",
+   "after": "Step 2) [X-Powered-By] 설정 제거",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-64-8.png",
+   "after": "Step 1) IIS(인터넷 정보 서비스) 관리자 > FTP 메시지> 기본 배너 숨기기 설정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-64-9.png",
+   "after": "- 명령어: net start smtpsvc (시작)",
+   "place": "after"
+  }
+ ],
+ "W-65": [
+  {
+   "src": "guide/W-65-1.png",
+   "after": "Step 2) NTLM 인증 방식만 사용",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-65-2.png",
+   "after": "인증 방식만 사용)",
+   "place": "after"
+  }
+ ],
+ "W-66": [
+  {
+   "src": "guide/W-66-1.png",
+   "after": "Step 2) 사용하지 않은 데이터 소스 제거",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-66-2.png",
+   "after": "Step 2) 사용하지 않는 데이터 소스 제거",
+   "place": "after"
+  }
+ ],
+ "W-67": [
+  {
+   "src": "guide/W-67-1.png",
+   "after": "time 세션이 끊어지도록(유휴 세션 제한) 원하는 시간을 설정함",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-67-2.png",
+   "after": "Step 2) 컴퓨터 구성> 관리 템플릿> Windows 구성 요소> 터미널 서비스> 원격 데스크톱세션 호스트> 세션 시간 제한>",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-67-3.png",
+   "after": "30분으로 설정",
+   "place": "after"
+  }
+ ],
+ "W-68": [
+  {
+   "src": "guide/W-68-1.png",
+   "after": "Step 3) 불필요한 파일 존재 시 삭제",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-68-2.png",
+   "after": "Step 3) 불필요한 파일 존재 시 삭제",
+   "place": "after"
+  }
+ ],
+ "W-69": [
+  {
+   "src": "guide/W-69-1.png",
+   "after": "• 로그온 및 로그오프, 보안 정책 바꾸기: 성공/실패 감사",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-69-2.png",
+   "after": "• 계정 관리, 디렉토리 서비스 액세스, 권한 사용 : 실패 감사",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-69-3.png",
+   "after": "로컬 정책 > 보안 옵션 > “감사: 감사 정책 하위 범주 설정(Windows Vista 또는 그 이후버전)이 감사 정책 범주 설정 보다 우선하도록 강제로 설정합니다” 정책을 먼저 사용하도록설정하여야 함",
+   "place": "after"
+  }
+ ],
+ "W-70": [
+  {
+   "src": "guide/W-70-1.png",
+   "after": "다음 이전의 이벤트 겹쳐 씀 → 90일",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-70-2.png",
+   "after": "최대 로그 크기에 도달할 때: 다음보다 오래된 이벤트 덮어쓰기 → 90일",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-70-3.png",
+   "after": "[Windows 2000, 2003]",
+   "place": "after"
+  }
+ ],
+ "W-71": [
+  {
+   "src": "guide/W-71-1.png",
+   "after": "Step 2) Everyone 권한 제거",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-71-2.png",
+   "after": "Step 1) 탐색기> 로그 디렉토리> 속성> 보안> 고급",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-71-3.png",
+   "after": "Step 2) Everyone 권한 제거",
+   "place": "after"
+  }
+ ],
+ "W-73": [
+  {
+   "src": "guide/W-73-1.png",
+   "after": "Step 2) “사용자가 프린터 드라이버를 설치할 수 없게 함” 정책을 “사용” 으로 설정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-73-2.png",
+   "after": "Step 2) “장치: 사용자가 프린터 드라이버를 설치할 수 없게 함” 정책을 “사용” 으로 설정",
+   "place": "after"
+  }
+ ],
+ "W-74": [
+  {
+   "src": "guide/W-74-1.png",
+   "after": "“세션 연결을 중단하기 전에 필요한 유효 시간” 정책 “15분” 설정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-74-2.png",
+   "after": "설정",
+   "place": "after"
+  }
+ ],
+ "W-75": [
+  {
+   "src": "guide/W-75-1.png",
+   "after": "※ 이처럼 변경된 레지스트리 키의 내용은 시스템을 로그오프 한 후 반영됨",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-75-2.png",
+   "after": "Step 3) 로그온 시도하는 사용자에 대한 메시지 텍스트: 배너 내용 입력",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-75-3.png",
+   "after": "Step 3) 대화형 로그온: 로그온 시도하는 사용자에 대한 메시지 텍스트: 배너 내용 입력",
+   "place": "after"
+  }
+ ],
+ "W-76": [
+  {
+   "src": "guide/W-76-1.png",
+   "after": "Step 2) Everyone 권한 제거(All Users, Default User 디렉토리는 제외)",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-76-2.png",
+   "after": "Step 2) Everyone 권한 제거(All Users, Default User 디렉토리는 제외)",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-76-3.png",
+   "after": "Step 2) 해당 사용자에 대한 권한 외 일반 계정 삭제",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-76-4.png",
+   "after": "Step 2) 해당 사용자에 대한 권한 외 일반 계정 삭제",
+   "place": "after"
+  }
+ ],
+ "W-77": [
+  {
+   "src": "guide/W-77-1.png",
+   "after": "Step 2) “LAN Manager 인증 수준” 정책에 “NTLMv2 응답만 보내기” 설정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-77-2.png",
+   "after": "Step 2) “네트워크 보안: LAN Manager 인증 수준” 정책에 NTLMv2 응답만 보내기” 설정",
+   "place": "after"
+  }
+ ],
+ "W-78": [
+  {
+   "src": "guide/W-78-1.png",
+   "after": "Step 2) 위 3가지 정책을 모두 \"사용\"으로 설정",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-78-2.png",
+   "after": "• 도메인 구성원: 보안 채널 데이터를 디지털 암호화 (가능한 경우)",
+   "place": "after"
+  }
+ ],
+ "W-79": [
+  {
+   "src": "guide/W-79-1.png",
+   "after": "(예) convert F: /fs/ntfs라고 입력하면 F 드라이브는 NTFS 형식으로 포맷 됨",
+   "place": "after"
+  }
+ ],
+ "W-80": [
+  {
+   "src": "guide/W-80-1.png",
+   "after": "※ Windows Server 2000 이하 버전 해당 사항 없음",
+   "place": "after"
+  }
+ ],
+ "W-82": [
+  {
+   "src": "guide/W-82-1.png",
+   "after": "Step 1) 우클릭> 서버> 등록 정보> 보안 탭> 인증> 인증 모드> Windows만[W]를 클릭하여활성화시킴",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-82-2.png",
+   "after": "Windows 인증 모드(W)를 클릭하여 활성화",
+   "place": "after"
+  },
+  {
+   "src": "guide/W-82-3.png",
+   "after": "Windows 인증 모드(W)를 클릭하여 활성화",
+   "place": "after"
+  }
+ ]
+}

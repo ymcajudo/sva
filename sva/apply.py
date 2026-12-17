@@ -6,7 +6,9 @@ import os
 import re
 import tempfile
 
+from sva import journal
 from sva.edit import first_existing_dir, upsert_key, write_privileged
+from sva.host import call_privileged
 from sva.kisa_detail import Guide
 
 
@@ -85,6 +87,24 @@ def preview(guide: Guide, answers: dict) -> str:
 
 
 def apply_guide(host, guide: Guide, answers: dict) -> tuple[bool, str]:
+    """확인된 값을 적용한다. 호출자가 원복 세션을 열지 않았으면 여기서 연다."""
+    if journal.current() is not None:
+        return _dispatch(host, guide, answers)
+    with journal.begin(
+        host,
+        code=guide.kind or "item",
+        title=guide.change,
+        kind=guide.kind,
+        preview=preview(guide, answers),
+        plan=guide.change,
+        answers=answers,
+    ) as session:
+        ok, message = _dispatch(host, guide, answers)
+        session.finish(ok, message)
+        return ok, message
+
+
+def _dispatch(host, guide: Guide, answers: dict) -> tuple[bool, str]:
     kind = guide.kind
     if kind == "sshd":
         return _sshd(host, answers.get("value", "no"))
@@ -122,9 +142,7 @@ def apply_guide(host, guide: Guide, answers: dict) -> tuple[bool, str]:
 
 
 def _run_root(host, argv: list[str], timeout: int = 40):
-    if host.is_admin():
-        return host.run(argv, timeout=timeout)
-    return host.run(["sudo", "-n", *argv], timeout=timeout)
+    return call_privileged(host, argv, timeout=timeout)
 
 
 def _number(value: str, label: str) -> tuple[bool, str]:
@@ -150,6 +168,7 @@ def _sshd(host, value: str) -> tuple[bool, str]:
     if reload.returncode != 0:
         reload = _run_root(host, ["systemctl", "reload", "ssh"])
     extra = "" if reload.returncode == 0 else "\nsshd reload 는 실패했습니다. 설정을 수동으로 다시 읽어야 합니다."
+    journal.note_reload("sshd", "ssh")
     return True, message + "\nPermitRootLogin " + value + extra
 
 
@@ -236,6 +255,10 @@ def _banner(host, text: str) -> tuple[bool, str]:
 
 def _perm(host, arg: str) -> tuple[bool, str]:
     path, mode, owner = arg.split()
+    record, error = journal.probe_perm(host, path)
+    if error:
+        return False, error
+    journal.remember(record, after_mode=mode, after_owner=owner)
     script = f"chown {owner} {path} && chmod {mode} {path}"
     result = _run_root(host, ["bash", "-lc", script])
     if result.returncode != 0:
@@ -244,6 +267,14 @@ def _perm(host, arg: str) -> tuple[bool, str]:
 
 
 def _service(host, units: list[str]) -> tuple[bool, str]:
+    records = []
+    for unit in units:
+        record, error = journal.probe_service(host, unit)
+        if error:
+            return False, error
+        records.append(record)
+    for record in records:
+        journal.remember(record, after_active="inactive", after_enabled="disabled")
     notes = []
     ok_count = 0
     for unit in units:
@@ -330,12 +361,16 @@ def _web_token(host) -> tuple[bool, str]:
 
 def _reload_web(host) -> str:
     done = []
+    active = []
     for unit in ("httpd", "apache2", "nginx"):
         state = host.run(["systemctl", "is-active", unit], timeout=15)
         if state.stdout.strip() != "active":
             continue
+        active.append(unit)
         result = _run_root(host, ["systemctl", "reload", unit])
         done.append(f"{unit} reload {result.returncode}")
+    if active:
+        journal.note_reload(*active)
     return "\n".join(done) or "동작 중인 웹서버가 없어 reload 하지 않았습니다."
 
 
@@ -343,22 +378,52 @@ def _net(host, switch: str, value: str) -> tuple[bool, str]:
     ok, message = _number(value, switch)
     if not ok:
         return False, message
-    result = host.run(["net", "accounts", f"/{switch}:{value}"], timeout=30)
+    record, error = journal.probe_net(host, switch)
+    if error:
+        return False, error
+    journal.remember(record, after=value)
+    result = call_privileged(host, ["net", "accounts", f"/{switch}:{value}"], timeout=30)
     if result.returncode != 0:
         return False, (result.stderr or result.stdout or "net accounts 실패").strip()
     return True, f"net accounts /{switch}:{value}"
 
 
+def _reg_matches(host, path: str, name: str, kind: str, data: str) -> bool:
+    result = host.run(["reg", "query", path, "/v", name], timeout=20)
+    if result.returncode != 0:
+        return False
+    for line in (result.stdout or "").splitlines():
+        match = re.search(rf"{re.escape(name)}\s+(REG_\w+)\s+(.*)$", line.strip())
+        if not match or match.group(1) != kind:
+            continue
+        found = match.group(2).strip()
+        if kind == "REG_DWORD" and re.fullmatch(r"0x[0-9a-fA-F]+", found):
+            found = str(int(found, 16))
+        return found == str(data)
+    return False
+
+
 def _reg(host, arg: str, value: str | None) -> tuple[bool, str]:
     path, name, kind, default = arg.split("|", 3)
     data = value or default
-    result = host.run(["reg", "add", path, "/v", name, "/t", kind, "/d", data, "/f"], timeout=30)
-    if result.returncode != 0:
-        return False, (result.stderr or result.stdout or "reg add 실패").strip()
+    record, error = journal.probe_reg(host, path, name)
+    if error:
+        return False, error
+    journal.remember(record, after_type=kind, after_data=data)
+    result = call_privileged(host, ["reg", "add", path, "/v", name, "/t", kind, "/d", data, "/f"], timeout=30)
+    if result.returncode != 0 and not _reg_matches(host, path, name, kind, data):
+        detail = (result.stderr or result.stdout or "").strip()
+        if not detail:
+            detail = f"reg add 종료 코드 {result.returncode}"
+        return False, detail
     return True, f"{path} {name}={data}"
 
 
 def _complexity(host) -> tuple[bool, str]:
+    record, error = journal.probe_secedit(host, "PasswordComplexity")
+    if error:
+        return False, error
+    journal.remember(record, after="1")
     content = "[Unicode]\nUnicode=yes\n[System Access]\nPasswordComplexity = 1\n"
     fd, path = tempfile.mkstemp(suffix=".inf")
     os.close(fd)
@@ -366,7 +431,8 @@ def _complexity(host) -> tuple[bool, str]:
         with open(path, "w", encoding="utf-16") as handle:
             handle.write(content)
         database = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "security", "local.sdb")
-        result = host.run(
+        result = call_privileged(
+            host,
             ["secedit", "/configure", "/db", database, "/cfg", path, "/areas", "SECURITYPOLICY"],
             timeout=60,
         )
@@ -382,14 +448,30 @@ def _complexity(host) -> tuple[bool, str]:
 
 def _notice(host, caption: str, text: str) -> tuple[bool, str]:
     base = r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System"
-    first = host.run(["reg", "add", base, "/v", "LegalNoticeCaption", "/t", "REG_SZ", "/d", caption, "/f"])
-    second = host.run(["reg", "add", base, "/v", "LegalNoticeText", "/t", "REG_SZ", "/d", text, "/f"])
+    caption_record, error = journal.probe_reg(host, base, "LegalNoticeCaption")
+    if error:
+        return False, error
+    text_record, error = journal.probe_reg(host, base, "LegalNoticeText")
+    if error:
+        return False, error
+    journal.remember(caption_record, after_type="REG_SZ", after_data=caption)
+    journal.remember(text_record, after_type="REG_SZ", after_data=text)
+    first = call_privileged(host, ["reg", "add", base, "/v", "LegalNoticeCaption", "/t", "REG_SZ", "/d", caption, "/f"])
+    second = call_privileged(host, ["reg", "add", base, "/v", "LegalNoticeText", "/t", "REG_SZ", "/d", text, "/f"])
     if first.returncode != 0 or second.returncode != 0:
         return False, (first.stderr or second.stderr or "경고 문구 저장 실패").strip()
     return True, "로그온 경고 제목과 본문을 저장했습니다."
 
 
 def _winsvc(host, names: list[str]) -> tuple[bool, str]:
+    records = []
+    for name in names:
+        record, error = journal.probe_winsvc(host, name)
+        if error:
+            return False, error
+        records.append(record)
+    for record in records:
+        journal.remember(record, after_state="Stopped", after_start="Disabled")
     notes = []
     ok_count = 0
     for name in names:
@@ -397,7 +479,7 @@ def _winsvc(host, names: list[str]) -> tuple[bool, str]:
             f"Stop-Service -Name {name} -Force -ErrorAction SilentlyContinue; "
             f"Set-Service -Name {name} -StartupType Disabled -ErrorAction Stop"
         )
-        result = host.run(["powershell", "-NoProfile", "-Command", script], timeout=40)
+        result = call_privileged(host, ["powershell", "-NoProfile", "-Command", script], timeout=40)
         notes.append(f"{name}: {result.returncode}")
         if result.returncode == 0:
             ok_count += 1

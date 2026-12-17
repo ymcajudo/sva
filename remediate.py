@@ -13,6 +13,6 @@ from sva.__main__ import main
 
 if __name__ == "__main__":
     argv = sys.argv[1:]
-    if "--fix" not in argv:
+    if not any(flag in argv for flag in ("--fix", "--undo", "--undo-list")):
         argv.append("--fix")
     raise SystemExit(main(argv))

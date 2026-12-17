@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ finding.code }} 조치{% endblock %}
+{% block body %}
+<section class="panel">
+  <p class="crumb"><a href="{{ url_for('scan', job_id=job.id) }}">점검 결과</a></p>
+  <h1>{{ finding.code }} {{ finding.title }}</h1>
+  <p><span class="tag s-{{ finding.status|replace('/', '') }}">{{ finding.status }}</span> {{ finding.severity }} · {{ finding.category }}</p>
+  <p>{{ finding.summary }}</p>
+  <dl class="guide">
+    <div><dt>이유</dt><dd>{{ guide.reason }}</dd></div>
+    <div><dt>수정</dt><dd>{{ guide.change }}</dd></div>
+    <div><dt>효과</dt><dd>{{ guide.benefit }}</dd></div>
+  </dl>
+  {% if case_blocks %}
+    <h2>점검 및 조치 사례</h2>
+    <p class="note">주요정보통신기반시설 기술적 취약점 분석·평가 방법 상세가이드의 해당 항목입니다.</p>
+    {% for block in case_blocks %}
+      {% if block.type == "image" %}
+        <img class="case-shot" src="{{ url_for('static', filename=block.src) }}" alt="{{ finding.code }} 점검 및 조치 사례 화면" loading="lazy">
+      {% elif block.text %}
+        <pre class="case">{{ block.text }}</pre>
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+  {% if guide.kind == "없음" or finding.status not in ["취약", "수동"] %}
+    <p class="note">이 항목은 계정 삭제나 서비스 설계처럼 확인이 필요하거나 이미 조치 대상이 아니라, 자동으로 바꾸지 않습니다.</p>
+  {% else %}
+    <form method="post" class="stack" id="fix-form" data-code="{{ finding.code }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      {% for field in fields %}
+        <label>{{ field.label }}
+          {% if field.multiline %}
+            <textarea name="{{ field.key }}" rows="4">{{ field.recommend }}</textarea>
+          {% else %}
+            <input name="{{ field.key }}" value="{{ field.recommend }}">
+          {% endif %}
+        </label>
+        <p class="note">권고: {{ field.recommend }} · {{ field.why }}</p>
+      {% endfor %}
+      <h2>적용하면</h2>
+      <pre id="preview">{{ preview_text or guide.change }}</pre>
+      <p class="note">수정 전 내용과 위의 수정 내용을 기록한 뒤에 적용합니다. 원복 기록에서 되돌릴 수 있습니다.</p>
+      {% if not job.report.admin %}
+        <p class="note">지금 권한으로는 설정을 바꾸지 못합니다. 수정 적용을 누르면 권한 상승 창이 열리고, 예를 눌러야 적용됩니다.</p>
+      {% endif %}
+      <label class="choice"><input type="checkbox" name="confirm" value="yes" required> 이 내용으로 수정합니다</label>
+      <button type="submit">수정 적용</button>
+    </form>
+  {% endif %}
+</section>
+{% if guide.kind != "없음" and finding.status in ["취약", "수동"] %}
+<script>
+  const form = document.getElementById("fix-form");
+  const preview = document.getElementById("preview");
+  async function refresh() {
+    const answers = {};
+    new FormData(form).forEach((value, key) => {
+      if (key !== "csrf" && key !== "confirm") answers[key] = value;
+    });
+    const res = await fetch("{{ url_for('api_preview') }}", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "X-CSRF": document.body.dataset.csrf},
+      body: JSON.stringify({code: form.dataset.code, answers})
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    preview.textContent = data.preview || data.change || "";
+  }
+  form.querySelectorAll("input, textarea").forEach((el) => el.addEventListener("input", refresh));
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}점검 시작{% endblock %}
+{% block body %}
+<section class="panel">
+  <h1>점검 시작</h1>
+  <p class="lead">KISA 기준으로 리눅스(U-01~U-67, WEB-01~WEB-08)와 윈도우(W-01~W-82) 설정을 읽습니다. 점검만으로는 설정을 바꾸지 않습니다. 수정은 항목마다 확인한 뒤에만 하고, 적용 전에 수정 전과 수정 내용을 기록합니다.</p>
+  <form method="post" action="{{ url_for('start_scan') }}" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="target-box">
+      <p class="target-label">대상</p>
+      <div class="targets">
+        <label class="choice"><input type="radio" name="target_mode" value="local" checked> Local host(PC, 서버)</label>
+        <label class="choice"><input type="radio" name="target_mode" value="ssh"> 리눅스 SSH</label>
+      </div>
+    </div>
+    <div id="ssh-fields" class="stack hidden">
+      <label>SSH 대상
+        <input name="ssh" placeholder="user@172.25.0.10" autocomplete="off">
+      </label>
+      <label>포트
+        <input name="port" value="22" inputmode="numeric">
+      </label>
+      <label>개인키 경로
+        <span class="file-row">
+          <input id="identity" name="identity" placeholder="C:\keys\id_ed25519" autocomplete="off">
+          {% if can_browse %}<button type="button" id="pick-key">찾아보기</button>{% endif %}
+        </span>
+      </label>
+    </div>
+    <label>점검 기준
+      <select name="os">
+        <option value="auto">대상 운영체제</option>
+        <option value="linux">리눅스</option>
+        <option value="windows">윈도우</option>
+      </select>
+    </label>
+    <button type="submit">점검 시작</button>
+  </form>
+  <p class="note">수정과 원복 때 권한 상승 창이 열리면 예를 누릅니다. 주소는 이 PC 안에서만 열립니다.</p>
+</section>
+<script>
+  const ssh = document.getElementById("ssh-fields");
+  function syncTarget() {
+    const selected = document.querySelector('input[name="target_mode"]:checked');
+    ssh.classList.toggle("hidden", !selected || selected.value !== "ssh");
+  }
+  document.querySelectorAll('input[name="target_mode"]').forEach((input) => {
+    input.addEventListener("change", syncTarget);
+  });
+  const pick = document.getElementById("pick-key");
+  if (pick) {
+    pick.addEventListener("click", async () => {
+      const field = document.getElementById("identity");
+      pick.disabled = true;
+      const label = pick.textContent;
+      pick.textContent = "선택 창 여는 중";
+      try {
+        const res = await fetch("{{ url_for('pick_identity') }}", {
+          method: "POST",
+          headers: {"Content-Type": "application/json", "X-CSRF": document.body.dataset.csrf},
+          body: JSON.stringify({initial: field.value})
+        });
+        const data = await res.json();
+        if (data.path) field.value = data.path;
+        if (data.error) field.setCustomValidity(data.error);
+        else field.setCustomValidity("");
+      } catch (error) {
+        field.setCustomValidity("파일 선택 창을 열지 못했습니다.");
+      } finally {
+        pick.disabled = false;
+        pick.textContent = label;
+        if (field.validationMessage) field.reportValidity();
+      }
+    });
+  }
+</script>
+{% endblock %}

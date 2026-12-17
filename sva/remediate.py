@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from sva.apply import apply_guide, preview, questions
+from sva.journal import begin
 from sva.kisa_detail import GUIDES, Guide
 
 
@@ -57,5 +58,19 @@ def remediate(host, report, ask=input, write=print) -> None:
         if answer not in {"y", "yes", "예"}:
             write("수정하지 않았습니다.")
             continue
-        ok, message = apply_guide(host, guide, answers)
+        with begin(
+            host,
+            code=finding.code,
+            title=finding.title,
+            kind=guide.kind,
+            preview=command or guide.change,
+            plan=guide.change,
+            answers=answers,
+        ) as session:
+            ok, message = apply_guide(host, guide, answers)
+            saved = session.finish(ok, message)
         write(message if ok else "수정하지 못했습니다. " + message)
+        if saved:
+            write(f"원복 기록: {saved}")
+            write(f"되돌리려면 python assess.py --undo {saved}")
+            write("목록은 python assess.py --undo-list 입니다.")

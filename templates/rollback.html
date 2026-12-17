@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}원복 기록{% endblock %}
+{% block body %}
+<section class="panel">
+  <h1>원복 기록</h1>
+  <p class="lead">조치를 적용하기 전에 남긴 수정 전과 수정 내용입니다. 기록을 열면 차이를 보고 수정 전 상태로 되돌릴 수 있습니다.</p>
+  {% if not entries %}
+    <p class="note">아직 기록이 없습니다. 취약·수동 항목을 수정하면 여기에 나타납니다.</p>
+  {% else %}
+    <table>
+      <thead>
+        <tr><th>시각</th><th>호스트</th><th>항목</th><th>상태</th><th>수정</th></tr>
+      </thead>
+      <tbody>
+        {% for entry in entries %}
+          <tr>
+            <td><a href="{{ url_for('rollback_detail', entry_id=entry.id) }}">{{ entry.created_at }}</a></td>
+            <td>{{ entry.host }}</td>
+            <td>{{ entry.code }} {{ entry.title }}</td>
+            <td>{{ status_label(entry.status) }}</td>
+            <td>{{ entry.preview or entry.plan }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+</section>
+{% endblock %}
