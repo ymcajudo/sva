@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>서버 취약점 진단 사용 설명서</title>
+  <style>
+    :root {
+      --ink: #1c1915;
+      --muted: #5e584f;
+      --line: #e3d9c8;
+      --paper: #f6f1e8;
+      --card: #fffdf8;
+      --accent: #0f6e56;
+      --bad: #9b2c2c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 17px/1.65 "Segoe UI", "Malgun Gothic", sans-serif;
+    }
+    a { color: var(--accent); }
+    header.hero {
+      background: #1c1915;
+      color: #f6f1e8;
+      padding: 36px 24px 28px;
+    }
+    header.hero h1 { margin: 0 0 8px; font-size: 32px; letter-spacing: -0.03em; }
+    header.hero p { margin: 0; max-width: 760px; color: #e7dfd2; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 24px; }
+    nav.toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 28px;
+    }
+    nav.toc a {
+      text-decoration: none;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      color: var(--ink);
+    }
+    nav.toc a:hover { border-color: var(--accent); color: var(--accent); }
+    section { margin: 0 0 36px; }
+    h2 { font-size: 26px; margin: 0 0 12px; letter-spacing: -0.02em; }
+    h3 { font-size: 20px; margin: 22px 0 8px; }
+    .lead { color: var(--muted); }
+    .paths { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .path {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .path strong { display: block; margin-bottom: 6px; }
+    .path span { color: var(--muted); font-size: 15px; }
+    ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+    ol.steps > li {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 18px 18px 64px;
+      margin: 0 0 14px;
+      position: relative;
+    }
+    ol.steps > li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      left: 16px;
+      top: 16px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+    }
+    figure { margin: 14px 0 0; }
+    figure img {
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+    }
+    figcaption { color: var(--muted); font-size: 14px; margin-top: 6px; }
+    pre {
+      background: #1c1915;
+      color: #f6f1e8;
+      border-radius: 12px;
+      padding: 12px 14px;
+      overflow: auto;
+      line-height: 1.5;
+    }
+    code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 14.5px; }
+    table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; }
+    th, td { text-align: left; padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+    #items td:first-child, #items th:first-child,
+    #items td:nth-child(2), #items th:nth-child(2),
+    #command td:first-child, #command th:first-child { white-space: nowrap; }
+    th { background: #efe7da; border-top: 0; }
+    .note, .warn {
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 12px 0 0;
+    }
+    .note { background: #efe7da; }
+    .warn { background: #f8e7c4; }
+    .tag {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 1px 8px;
+      background: #efe7da;
+      font-size: 14px;
+    }
+    footer { color: var(--muted); font-size: 14px; padding-bottom: 32px; }
+    @media (max-width: 800px) {
+      .paths { grid-template-columns: 1fr; }
+      header.hero h1 { font-size: 26px; }
+      ol.steps > li { padding-left: 18px; padding-top: 56px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <h1>서버 취약점 진단 사용 설명서</h1>
+      <p>KISA 주요정보통신기반시설 기준으로 리눅스와 윈도우 설정을 읽고, 확인한 항목만 고치고, 고치기 전 상태로 되돌리는 프로그램입니다. 점검만으로는 설정이 바뀌지 않습니다.</p>
+    </div>
+  </header>
+  <div class="wrap">
+    <nav class="toc">
+      <a href="#choose">어디서 실행할까</a>
+      <a href="#items">점검 항목</a>
+      <a href="#web">웹 화면</a>
+      <a href="#download">대상 서버에 받기</a>
+      <a href="#ssh">SSH 점검</a>
+      <a href="#command">명령</a>
+      <a href="#report">보고서</a>
+      <a href="#care">주의</a>
+    </nav>
+
+    <section id="choose">
+      <h2>1. 어디서 실행할지 고릅니다</h2>
+      <p class="lead">같은 프로그램입니다. 점검하려는 컴퓨터에 맞춰 길만 고르면 됩니다.</p>
+      <div class="paths">
+        <article class="path">
+          <strong>이 PC의 브라우저</strong>
+          <span>지금 쓰는 윈도우나 리눅스에서 웹 화면을 엽니다. 아래 <a href="#web">웹 화면</a>을 따라 합니다.</span>
+        </article>
+        <article class="path">
+          <strong>점검 대상 서버</strong>
+          <span>그 서버에서 GitHub를 받아 <code>assess_single.py</code>를 실행합니다. <a href="#download">받는 방법</a>을 따라 합니다.</span>
+        </article>
+        <article class="path">
+          <strong>이 PC에서 리눅스 SSH</strong>
+          <span>서버에 프로그램을 올리지 않고, 이 PC에서 접속해 읽습니다. <a href="#ssh">SSH 점검</a>을 따라 합니다.</span>
+        </article>
+      </div>
+    </section>
+
+    <section id="items">
+      <h2>2. 무엇을 점검하나요</h2>
+      <table>
+        <thead><tr><th>대상</th><th>항목</th><th>보는 것</th></tr></thead>
+        <tbody>
+          <tr><td>리눅스 서버</td><td>U-01 ~ U-67</td><td>계정, 파일과 디렉터리, 서비스, 패치, 로그</td></tr>
+          <tr><td>리눅스 웹서버</td><td>WEB-01 ~ WEB-08</td><td>디렉터리 리스팅, 프로세스 권한, 상위 경로, 불필요 파일, 링크, 업로드 크기, 문서 루트 분리, 버전 정보. Apache 또는 Nginx가 있을 때만 판정하고, 없으면 N/A입니다.</td></tr>
+          <tr><td>윈도우</td><td>W-01 ~ W-82</td><td>계정, 서비스, IIS를 포함한 윈도우 설정. IIS를 쓰지 않으면 웹 항목은 N/A입니다.</td></tr>
+        </tbody>
+      </table>
+      <p>기준은 한국인터넷진흥원(KISA) 「주요정보통신기반시설 기술적 취약점 분석 평가 상세 가이드」, 등록일 2021-03-31입니다. 경고 메시지(W-75) 위험도는 중입니다.</p>
+    </section>
+
+    <section id="web">
+      <h2>3. 이 PC에서 웹 화면으로 점검하기</h2>
+      <p>Python 3.10 이상이 필요합니다. 소스 폴더의 <code>venv</code>는 이 PC용이고, 점검 대상 서버에는 복사하지 않습니다.</p>
+      <ol class="steps">
+        <li>
+          <h3>가상 환경을 만듭니다</h3>
+          <p><code>venv</code> 폴더가 이미 있으면 이 단계는 건너뜁니다. 소스 폴더에서 실행합니다.</p>
+          <p>윈도우 PowerShell 또는 cmd</p>
+          <pre><code>python -m venv venv
+venv\Scripts\python.exe -m pip install -r requirements.txt</code></pre>
+          <p>리눅스</p>
+          <pre><code>python3 -m venv venv
+./venv/bin/python -m pip install -r requirements.txt</code></pre>
+        </li>
+        <li>
+          <h3>웹 화면을 켭니다</h3>
+          <p>윈도우</p>
+          <pre><code>venv\Scripts\python.exe webapp.py</code></pre>
+          <p>리눅스</p>
+          <pre><code>./venv/bin/python webapp.py</code></pre>
+          <p>브라우저에서 <a href="http://127.0.0.1:5000">http://127.0.0.1:5000</a> 을 엽니다. 이 주소는 프로그램을 실행 중인 컴퓨터에서만 열립니다. 웹 프로그램을 관리자로 실행하지 않아도 됩니다.</p>
+        </li>
+        <li>
+          <h3>대상을 고르고 점검을 시작합니다</h3>
+          <p><strong>Local host(PC, 서버)</strong>는 이 프로그램을 실행 중인 컴퓨터입니다. 점검 기준은 보통 <strong>대상 운영체제</strong>로 두면 됩니다. <strong>점검 시작</strong>을 누릅니다. 점검 중에는 설정이 바뀌지 않습니다.</p>
+          <figure>
+            <img src="manual/start.png" alt="점검 시작 화면. Local host가 선택되어 있고 점검 시작 버튼이 있습니다.">
+            <figcaption>점검 시작 화면. Local host를 고른 뒤 점검 시작을 누릅니다.</figcaption>
+          </figure>
+        </li>
+        <li>
+          <h3>결과에서 취약과 수동만 골라 봅니다</h3>
+          <p>끝나면 보안지수, 양호·취약·수동·N/A 개수, 항목 목록이 나옵니다. <strong>취약</strong>이나 <strong>수동</strong>을 누르면 그 결과만 남고, 검색칸에 코드나 제목을 넣을 수 있습니다. 양호와 N/A에는 조치 링크가 없습니다.</p>
+          <figure>
+            <img src="manual/result.png" alt="예시 점검 결과. 보안지수, 필터, W-04 조치 링크가 보입니다.">
+            <figcaption>예시 화면입니다. 호스트 이름과 점수는 설명용이며, 실제 점검 결과와 다릅니다. 취약·수동 행의 조치를 누릅니다.</figcaption>
+          </figure>
+          <p class="note">관리자 권한이 아니면 암호 정책처럼 읽지 못한 항목이 수동으로 남을 수 있습니다. 수정하거나 되돌릴 때 권한 상승 창이 열립니다.</p>
+        </li>
+        <li>
+          <h3>조치 화면에서 이유와 가이드를 읽습니다</h3>
+          <p>조치 화면은 왜 고쳐야 하는지, 무엇을 바꾸는지, 가이드의 점검 및 조치 사례와 화면 캡처를 보여 줍니다. 숫자를 받는 항목은 권고값이 입력칸에 들어 있습니다. 다른 값이 필요하면 그 칸을 고칩니다.</p>
+          <figure>
+            <img src="manual/fix.png" alt="W-04 조치 화면. 취약 표시, 이유, 점검 및 조치 사례와 화면 캡처가 있습니다.">
+            <figcaption>W-04 조치 화면. 절차 글 아래에 가이드의 화면 캡처가 붙습니다.</figcaption>
+          </figure>
+        </li>
+        <li>
+          <h3>내용을 확인한 뒤에만 적용합니다</h3>
+          <p>아래쪽 <strong>적용하면</strong>에 실제로 실행할 내용이 나옵니다. 적용 전에 수정 전 내용과 수정 내용이 원복 기록으로 남습니다. <strong>이 내용으로 수정합니다</strong>를 선택한 뒤 <strong>수정 적용</strong>을 누릅니다. 윈도우에서 권한 상승 창이 열리면 예를 눌러야 바뀝니다. 리눅스는 root이거나 sudo가 필요합니다.</p>
+          <figure>
+            <img src="manual/apply.png" alt="조치 적용 구간. 권고값 5, 적용 명령, 확인란, 수정 적용 버튼이 있습니다.">
+            <figcaption>가이드 화면 다음에 권고값과 적용 명령이 나옵니다. 확인란을 선택한 뒤에 수정 적용을 누릅니다.</figcaption>
+          </figure>
+          <p class="warn">계정 삭제, 패치 설치, 방화벽처럼 업무 영향이 큰 항목은 방법만 안내하고 자동으로 바꾸지 않습니다.</p>
+        </li>
+        <li>
+          <h3>필요하면 원복 기록에서 되돌립니다</h3>
+          <p>위쪽 <strong>원복 기록</strong>을 엽니다. 시각을 누르면 수정 전과 수정 내용의 차이를 볼 수 있고, 확인한 뒤에만 수정 전 상태로 되돌립니다. 웹 프로그램을 꺼도 HTML 보고서와 <code>reports\rollback</code> 기록은 파일로 남습니다. 화면의 점검 진행 상태만 사라집니다.</p>
+          <figure>
+            <img src="manual/rollback.png" alt="예시 원복 기록 목록. 시각, 호스트, 항목, 상태, 수정 내용이 있습니다.">
+            <figcaption>예시 화면입니다. 실제 기록의 시각과 내용은 그 컴퓨터에서 적용한 조치와 같습니다.</figcaption>
+          </figure>
+        </li>
+      </ol>
+    </section>
+
+    <section id="download">
+      <h2>4. 점검 대상 서버에서 받아 실행하기</h2>
+      <p>저장소는 공개되어 있습니다. GitHub 로그인 없이 받습니다.</p>
+      <p><a href="https://github.com/ymcajudo/sva">https://github.com/ymcajudo/sva</a></p>
+      <p>받은 폴더의 점검과 조치는 Python 3.10 이상만 있으면 됩니다. 추가 패키지는 웹 화면을 그 서버에서 열 때만 필요합니다.</p>
+
+      <h3>리눅스 대상 서버</h3>
+      <ol class="steps">
+        <li>
+          <h3>Python과 git을 확인합니다</h3>
+          <pre><code>python3 --version
+id -u</code></pre>
+          <p><code>python3 --version</code>이 3.10 미만이거나 명령이 없으면 설치합니다. Rocky, RHEL은 <code>sudo dnf install python3 git</code>, Ubuntu, Debian은 <code>sudo apt install python3 git</code> 입니다. <code>id -u</code>가 0이면 root입니다.</p>
+        </li>
+        <li>
+          <h3>저장소를 받습니다</h3>
+          <pre><code>cd /opt
+git clone https://github.com/ymcajudo/sva.git
+cd /opt/sva</code></pre>
+          <p>git이 없으면 브라우저에서 ZIP을 받아 풀어도 됩니다. 푼 폴더 이름은 <code>sva-main</code>입니다.</p>
+          <p><a href="https://github.com/ymcajudo/sva/archive/refs/heads/main.zip">https://github.com/ymcajudo/sva/archive/refs/heads/main.zip</a></p>
+        </li>
+        <li>
+          <h3>그 폴더에서 점검합니다</h3>
+          <p>root이면</p>
+          <pre><code>python3 assess_single.py</code></pre>
+          <p>root가 아니면</p>
+          <pre><code>sudo python3 assess_single.py</code></pre>
+          <p>보고서 경로를 지정하려면 <code>-o /tmp/web01.html</code>을 붙입니다. 끝나면 취약·수동 조치를 시작할지 묻습니다. 처음부터 조치까지 하려면 <code>sudo python3 assess_single.py --fix</code> 입니다.</p>
+        </li>
+        <li>
+          <h3>되돌릴 때는 같은 파일을 씁니다</h3>
+          <pre><code>sudo python3 assess_single.py --undo-list
+sudo python3 assess_single.py --undo 기록ID</code></pre>
+          <p>화면에서 차이를 확인한 뒤 y 일 때만 되돌립니다.</p>
+        </li>
+      </ol>
+
+      <h3>윈도우 대상 서버</h3>
+      <ol class="steps">
+        <li>
+          <h3>Python과 Git for Windows를 준비합니다</h3>
+          <p>Python이 없으면 <a href="https://www.python.org">python.org</a> 설치 화면에서 <strong>Add python.exe to PATH</strong>를 켜고 설치합니다. 새 명령 창에서 <code>python --version</code>이 3.10 이상인지 확인합니다. git 명령을 쓰려면 Git for Windows가 필요합니다.</p>
+        </li>
+        <li>
+          <h3>관리자 명령 창에서 받습니다</h3>
+          <p>시작 메뉴에서 cmd 또는 PowerShell을 검색하고, 오른쪽 단추로 <strong>관리자 권한으로 실행</strong>을 고릅니다. 사용자 계정 컨트롤에서 예를 누릅니다. 창 제목에 관리자가 보여야 합니다. 이미 연 일반 창은 그 자리에서 관리자로 바뀌지 않습니다.</p>
+          <pre><code>cd /d C:\
+git clone https://github.com/ymcajudo/sva.git C:\sva
+cd /d C:\sva
+python assess_single.py</code></pre>
+        </li>
+        <li>
+          <h3>git이 없으면 ZIP을 풉니다</h3>
+          <p>브라우저에서 ZIP을 받아 <code>C:\sva</code>처럼 풀어 두고, 관리자 명령 창에서 그 폴더로 이동한 뒤 <code>python assess_single.py</code>를 실행합니다.</p>
+        </li>
+      </ol>
+      <p class="note">그 서버의 브라우저로 웹 화면을 열려면, 받은 폴더에서 가상 환경을 만들고 <code>pip install -r requirements.txt</code> 한 뒤 <code>webapp.py</code>를 실행합니다. 점검과 조치만 할 때는 <code>assess_single.py</code>만 실행하면 됩니다.</p>
+    </section>
+
+    <section id="ssh">
+      <h2>5. 이 PC에서 리눅스 서버를 SSH로 점검하기</h2>
+      <p>리눅스만 됩니다. 서버에 이 프로그램을 설치하지 않아도 되고, 서버의 root 또는 sudo 가능한 계정으로 접속할 수 있어야 합니다. 이 PC에는 OpenSSH 클라이언트(<code>ssh</code> 명령)가 있어야 합니다. 암호 입력 창은 뜨지 않으므로 키 또는 ssh-agent 인증이 되어 있어야 합니다.</p>
+      <ol class="steps">
+        <li>
+          <h3>웹 화면에서는 리눅스 SSH를 고릅니다</h3>
+          <p>SSH 대상에 <code>user@서버주소</code>를 넣고, 포트가 22가 아니면 포트를 바꿉니다. 윈도우에서는 <strong>찾아보기</strong>로 개인키 파일을 고를 수 있습니다. 점검 기준은 리눅스로 두고 점검 시작을 누릅니다.</p>
+          <figure>
+            <img src="manual/ssh.png" alt="리눅스 SSH 입력 화면. 대상, 포트 22, 개인키 경로, 찾아보기가 있습니다.">
+            <figcaption>리눅스 SSH를 고르면 대상, 포트, 개인키 경로가 나옵니다. 화면의 주소와 키 경로는 입력 예입니다.</figcaption>
+          </figure>
+        </li>
+        <li>
+          <h3>명령으로 하려면 이 PC의 가상 환경에서 실행합니다</h3>
+          <pre><code>venv\Scripts\python.exe assess.py --ssh user@172.25.0.10 -i C:\keys\id_ed25519 -o web01.html</code></pre>
+          <p>포트가 22가 아니면 <code>--port 2222</code>를 붙입니다. 기본 SSH 설정의 키를 쓰면 <code>-i</code>를 빼도 됩니다.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="command">
+      <h2>6. 명령으로 점검, 조치, 원복하기</h2>
+      <p>이 PC에서는 <code>venv\Scripts\python.exe assess.py</code> 를 씁니다. 대상 서버에서는 <code>python assess_single.py</code> 또는 <code>python3 assess_single.py</code> 를 씁니다. 아래 옵션은 두 명령에 같습니다.</p>
+      <table>
+        <thead><tr><th>옵션</th><th>하는 일</th></tr></thead>
+        <tbody>
+          <tr><td><code>-o 경로</code></td><td>HTML 보고서 위치. 생략하면 <code>reports</code> 폴더에 저장합니다.</td></tr>
+          <tr><td><code>--ssh user@host</code></td><td>리눅스 원격 점검. <code>--port</code>, <code>-i 키파일</code>을 함께 쓸 수 있습니다.</td></tr>
+          <tr><td><code>--os auto|linux|windows</code></td><td>점검 기준. 기본값은 대상 운영체제입니다. SSH는 linux만 됩니다.</td></tr>
+          <tr><td><code>--list</code></td><td>항목 목록만 출력합니다.</td></tr>
+          <tr><td><code>--fix</code></td><td>점검 뒤에 취약·수동 조치를 시작합니다.</td></tr>
+          <tr><td><code>--undo-list</code></td><td>수정 전 기록 목록을 보여 줍니다.</td></tr>
+          <tr><td><code>--undo 기록ID</code></td><td>그 기록의 수정 전 상태로 되돌립니다. y 일 때만 적용합니다.</td></tr>
+        </tbody>
+      </table>
+      <p>조치 화면에서는 Enter가 권고값, n이 건너뛰기입니다. 마지막 질문에서 y 일 때만 적용하고, 그 전에 <code>reports\rollback</code>에 기록합니다. 설정 파일을 고칠 때는 같은 경로에 <code>.sva-bak</code> 백업도 남습니다.</p>
+      <p>프로그램을 직접 복사할 때는 <code>assess_single.py</code> 한 파일만 복사해도 점검과 조치가 됩니다. 폴더를 복사할 때는 <code>assess.py</code>, <code>remediate.py</code>, <code>sva</code> 폴더가 함께 있어야 합니다.</p>
+    </section>
+
+    <section id="report">
+      <h2>7. 보고서와 보안지수</h2>
+      <p>보고서를 지정하지 않으면 <code>reports\취약점진단_호스트명_날짜시간.html</code> 로 저장됩니다. 브라우저로 열면 호스트, IP, 운영체제, 웹서버, 보안지수, 취약 목록, 영역별 지수, 항목별 진단 내용과 점검 명령, 그 명령 결과가 있습니다. 결과 필터와 검색도 있습니다.</p>
+      <p>보안지수는 위험도 가중치입니다. 상 3점, 중 2점, 하 1점이고, 양호만 그 점수를 얻습니다. 취약은 0점입니다. N/A와 수동은 계산에서 빠집니다. 메일, DNS, FTP, NFS, IIS처럼 쓰지 않는 서비스 항목은 N/A입니다. 자동으로 판정하지 못한 항목은 수동이며, 보고서의 현황을 보고 담당자가 확인합니다.</p>
+      <p>종료 코드 0은 보고서를 만들었거나 목록 출력이 끝난 경우입니다. 2는 접속 실패이거나 점검 기준이 대상 운영체제와 맞지 않는 경우입니다.</p>
+    </section>
+
+    <section id="care">
+      <h2>8. 주의</h2>
+      <ul>
+        <li>보고서와 원복 기록에는 계정, 경로, 설정값이 들어 있을 수 있습니다. 외부로 보내지 않습니다.</li>
+        <li>한 번에 한 대만 점검합니다. 여러 서버는 명령을 반복해 각각 HTML을 만듭니다.</li>
+        <li>리눅스에서 Apache, Nginx, Tomcat 등이 보이면 보고서 상단에 표시됩니다. 점수 항목은 U-01 ~ U-67과 WEB-01 ~ WEB-08입니다.</li>
+        <li>윈도우에서 IIS가 없으면 IIS 관련 항목은 N/A이고, IIS 미설치 자체는 별도 항목에서 판정합니다.</li>
+        <li>SSH로 고친 기록은 접속 정보가 함께 저장되어, 같은 PC에서 <code>--undo</code>만으로 그 서버에 다시 접속해 되돌립니다.</li>
+      </ul>
+    </section>
+    <footer>
+      <p>글 원문은 <code>사용법.txt</code>입니다. 저장소는 <a href="https://github.com/ymcajudo/sva">github.com/ymcajudo/sva</a> 입니다.</p>
+    </footer>
+  </div>
+</body>
+</html>
